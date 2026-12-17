@@ -19,6 +19,8 @@ High-speed indoor autonomous quadrotor simulation package for **Gazebo Harmonic*
 | Subsystem | Specification |
 | :--- | :--- |
 | **Frame** | Custom 3K carbon fiber plates (`4 mm` main, `2 mm` mid/top) + 4× outer prop guards |
+| **Dimensions (X × Y × Z)** | **`346.2 mm × 390.2 mm × 86.0 mm`** (`0.346 × 0.390 × 0.086 m`, prop guards & battery included) |
+| **Motor Layout (X × Y / Diag)** | `171.0 mm × 215.0 mm` (`±85.5 mm`, `±107.5 mm`) — **`274.7 mm`** diagonal wheelbase |
 | **Propulsion** | `4× P2505 1850KV` motors + `T6143-3` 3-blade props (`FR/RL CCW`, `FL/RR CW`) |
 | **Battery** | `4S1P 21700` flat pack (`~1.08 kg` AUW, `~3.4:1` TWR, hover thrust `~0.46`) |
 | **Flight Controller** | `Stack743` (H743 FC + 4-in-1 ESC, PX4 Quad-X) |
