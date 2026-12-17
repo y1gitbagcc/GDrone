@@ -2,6 +2,12 @@
 
 High-speed indoor autonomous quadrotor simulation package for **Gazebo Harmonic**, **PX4 SITL**, and **ROS 2 Jazzy**, built directly from the custom **GDrone** CAD assembly with **Orbbec Gemini 2** (Depth + Stereo IR + RGB + IMU) and **MTF-01 / MTF-02P** (Optical Flow + Single-Point LiDAR) sensors.
 
+## Preview
+
+| GDrone 3K Carbon Frame & Avionics (Gazebo Harmonic) | Orbbec Gemini 2 Live 2×2 Streams (`indoor_maze`) |
+| :---: | :---: |
+| ![GDrone Carbon Frame Closeup](docs/gdrone_carbon_closeup.jpg) | ![Gemini 2 RGB Depth Stereo IR Streams](docs/gemini2_maze_streams.png) |
+
 ---
 
 ## Hardware Platform Modeled
