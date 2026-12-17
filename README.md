@@ -4,9 +4,13 @@ High-speed indoor autonomous quadrotor simulation package for **Gazebo Harmonic*
 
 ## Preview
 
-| GDrone 3K Carbon Frame & Avionics (Gazebo Harmonic) | Orbbec Gemini 2 Live 2×2 Streams (`indoor_maze`) |
+| GDrone — 3K Carbon Frame & Avionics | Orbbec Gemini 2 Live 2×2 Streams (`indoor_maze`) |
 | :---: | :---: |
-| ![GDrone Carbon Frame Closeup](docs/gdrone_carbon_closeup.jpg) | ![Gemini 2 RGB Depth Stereo IR Streams](docs/gemini2_maze_streams.png) |
+| ![GDrone Overview](docs/gdrone_overview.png) | ![Gemini 2 RGB Depth Stereo IR Streams](docs/gemini2_maze_streams.png) |
+
+| Indoor Hangar & Obstacle Course (`indoor_corridor`, 50×24 m) | Multi-Path Angular & Circular Maze (`indoor_maze`, 48×48 m) |
+| :---: | :---: |
+| ![Indoor Corridor World](docs/world_corridor.png) | ![Indoor Maze World](docs/world_maze.png) |
 
 ---
 
