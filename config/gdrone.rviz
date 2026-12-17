@@ -1,0 +1,61 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Enabled: true
+      Name: Grid
+      Plane Cell Count: 40
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: GDrone 3D Model
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        Value: /GDrone/visual_markers
+    - Class: rviz_default_plugins/TF
+      Enabled: true
+      Name: TF
+      Show Axes: true
+      Show Names: true
+      Marker Scale: 0.08
+    - Class: rviz_default_plugins/Image
+      Enabled: true
+      Name: Gemini2 Depth
+      Normalize Range: true
+      Min Value: 0.15
+      Max Value: 6.0
+      Topic:
+        Depth: 1
+        Reliability Policy: Best Effort
+        Value: /GDrone/cam/depth/image_raw
+    - Class: rviz_default_plugins/Image
+      Enabled: true
+      Name: Gemini2 RGB
+      Topic:
+        Depth: 1
+        Reliability Policy: Best Effort
+        Value: /GDrone/cam/color/image_raw
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: odom
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/FocusCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 0.85
+      Focal Point:
+        X: 0.0
+        Y: 0.0
+        Z: 0.05
+      Pitch: 0.45
+      Yaw: 0.85
+Window Geometry:
+  Height: 820
+  Width: 1280

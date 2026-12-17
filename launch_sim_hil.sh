@@ -85,6 +85,11 @@ ros2 run ros_gz_bridge parameter_bridge \
 PIDS+=($!)
 echo "[OK] ros_gz_bridge started (Gemini 2 Depth + Left/Right IR + RGB + IMU)"
 
+# 3b. Start Static + Dynamic TF Broadcaster (/tf_static + odom -> base_link)
+python3 "${SCRIPT_DIR}/nodes/gdrone_tf_broadcaster.py" >/tmp/gdrone_tf.log 2>&1 &
+PIDS+=($!)
+echo "[OK] gdrone_tf_broadcaster started (/tf_static + odom -> base_link)"
+
 # 4. Start PX4 SITL attached to standalone Gazebo (gdrone_0)
 mkdir -p /tmp/px4_gdrone_rootfs
 cd /tmp/px4_gdrone_rootfs

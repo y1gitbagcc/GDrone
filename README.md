@@ -56,6 +56,13 @@ Mounted underneath `base_link` at `(0, 0, +11.5 mm)` facing downward:
   - `/fmu/out/vehicle_odometry` (position, velocity, quaternion, angular velocity)
   - `/fmu/in/trajectory_setpoint` (Offboard velocity/position commands in NED)
 
+### 3. ROS 2 TF Tree (`/tf_static` & `/tf`)
+Launched automatically by `./launch_sim_hil.sh` via `nodes/gdrone_tf_broadcaster.py`:
+- **Dynamic (`/tf`):** `odom → base_link` (PX4 `/fmu/out/vehicle_odometry` converted from NED/FRD to ROS 2 ENU/FLU)
+- **Static (`/tf_static`):**
+  - `base_link → gemini2_link (+0.1183, 0, +0.0733)` → `gemini2_depth_optical_frame`, `gemini2_left_ir_optical_frame`, `gemini2_right_ir_optical_frame`, `gemini2_color_optical_frame`, `gemini2_imu_frame`
+  - `base_link → lidar_sensor_link (-0.0045, +0.0043, +0.0115, downward)` & `flow_link (+0.0023, +0.0043, +0.0131)`
+
 ---
 
 ## Included Indoor Worlds
@@ -115,6 +122,7 @@ ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET python3 nodes/orangepi_hil_node.py
 ```
 
 ### 4. Included Demo Nodes (`nodes/`)
+- `gdrone_tf_broadcaster.py` — Static sensor TF tree (`/tf_static`) + dynamic `odom → base_link` (`/tf`)
 - `view_gemini2.py` — Live 2×2 viewer for RGB, Depth, Left IR, and Right IR
 - `takeoff_10m.py` — GPS-denied Offboard Attitude+Thrust climb demo
 - `indoor_avoid_demo.py` — Basic depth-sector obstacle avoidance demo (PX4 Offboard velocity)

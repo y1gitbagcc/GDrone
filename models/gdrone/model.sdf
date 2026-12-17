@@ -465,7 +465,8 @@
     <!-- Link names match PX4 GZBridge: lidar_sensor_link and flow_link      -->
     <!-- =================================================================== -->
     <link name="lidar_sensor_link">
-      <pose relative_to="base_link">0.0 0.0 0.0115 0 1.5707963 0</pose>
+      <!-- Exact CAD MTF02P ToF LiDAR window (MTF02P_COMPOUND001) -->
+      <pose relative_to="base_link">-0.0045 0.0043 0.0115 0 1.5707963 0</pose>
       <inertial>
         <mass>0.001</mass>
         <inertia>
@@ -510,7 +511,8 @@
     </joint>
 
     <link name="flow_link">
-      <pose relative_to="base_link">0.0 0.0 0.0115 0 0 0</pose>
+      <!-- Exact CAD MTF02P Optical Flow lens (MTF02P_COMPOUND002) -->
+      <pose relative_to="base_link">0.0023 0.0043 0.0131 0 0 0</pose>
       <inertial>
         <mass>0.001</mass>
         <inertia>
