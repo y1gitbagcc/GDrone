@@ -1,0 +1,759 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sdf version="1.9" xmlns:gz="http://gazebosim.org/schema">
+  <model name="gdrone">
+    <pose>0 0 0.05 0 0 0</pose>
+    <self_collide>false</self_collide>
+    <static>false</static>
+
+    <!-- =================================================================== -->
+    <!-- BASE LINK (GDrone CAD rotated -90 deg around Z to Gazebo FLU frame) -->
+    <!-- +X Forward (Gemini 2), +Y Left, +Z Up                               -->
+    <!-- =================================================================== -->
+    <link name="base_link">
+      <inertial>
+        <pose>0 0 0.045 0 0 0</pose>
+        <mass>1.05</mass>
+        <inertia>
+          <ixx>0.0115</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0102</iyy>
+          <iyz>0</iyz>
+          <izz>0.0205</izz>
+        </inertia>
+      </inertial>
+      <gravity>true</gravity>
+      <velocity_decay/>
+
+      <!-- 3K Carbon Fiber Plates (COLLADA .dae with embedded 3K twill weave texture; unit=0.001m in DAE) -->
+      <visual name="gdrone_cf_plates">
+        <pose>0 0 0 0 0 -1.5707963</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://gdrone/meshes/gdrone_cf_plates.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+
+      <!-- Prop Guards (Matte dark charcoal) -->
+      <visual name="gdrone_prop_guards">
+        <pose>0 0 0 0 0 -1.5707963</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>model://gdrone/meshes/gdrone_prop_guards.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.12 0.13 0.15 1</ambient>
+          <diffuse>0.16 0.18 0.20 1</diffuse>
+          <specular>0.15 0.15 0.15 1</specular>
+        </material>
+      </visual>
+
+      <!-- TPU Mounts (Camera cradle & rear antenna mount - vibrant FPV orange) -->
+      <visual name="gdrone_tpu_parts">
+        <pose>0 0 0 0 0 -1.5707963</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>model://gdrone/meshes/gdrone_tpu_parts.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.90 0.32 0.05 1</ambient>
+          <diffuse>0.96 0.38 0.06 1</diffuse>
+          <specular>0.25 0.25 0.25 1</specular>
+        </material>
+      </visual>
+
+      <!-- PETG Parts (Battery hood, camera base, MTF-02P bezel - dark graphite) -->
+      <visual name="gdrone_petg_parts">
+        <pose>0 0 0 0 0 -1.5707963</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>model://gdrone/meshes/gdrone_petg_parts.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.16 0.18 0.21 1</ambient>
+          <diffuse>0.22 0.25 0.29 1</diffuse>
+          <specular>0.30 0.30 0.30 1</specular>
+        </material>
+      </visual>
+
+      <!-- 4S1P 21700 Battery Pack (Blue shrink wrap) -->
+      <visual name="gdrone_battery">
+        <pose>0 0 0 0 0 -1.5707963</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>model://gdrone/meshes/gdrone_battery.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.08 0.32 0.72 1</ambient>
+          <diffuse>0.10 0.42 0.85 1</diffuse>
+          <specular>0.45 0.45 0.45 1</specular>
+        </material>
+      </visual>
+
+      <!-- 4x P2505 1850KV Brushless Motors (Brushed silver aluminum bell) -->
+      <visual name="gdrone_motors">
+        <pose>0 0 0 0 0 -1.5707963</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>model://gdrone/meshes/gdrone_motors.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.75 0.77 0.80 1</ambient>
+          <diffuse>0.84 0.86 0.89 1</diffuse>
+          <specular>0.92 0.92 0.95 1</specular>
+          <pbr>
+            <metal>
+              <roughness>0.20</roughness>
+              <metalness>0.92</metalness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+
+      <!-- Orbbec Gemini 2 Camera (Matte black housing per real hardware) -->
+      <visual name="gdrone_gemini2">
+        <pose>0 0 0 0 0 -1.5707963</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>model://gdrone/meshes/gdrone_gemini2.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.06 0.06 0.07 1</ambient>
+          <diffuse>0.09 0.09 0.10 1</diffuse>
+          <specular>0.22 0.22 0.24 1</specular>
+          <pbr>
+            <metal>
+              <roughness>0.48</roughness>
+              <metalness>0.15</metalness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+
+      <!-- Orange Pi Zero 3W (Vibrant blue PCB per real hardware) -->
+      <visual name="gdrone_orangepi">
+        <pose>0 0 0 0 0 -1.5707963</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>model://gdrone/meshes/gdrone_orangepi.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.04 0.30 0.72 1</ambient>
+          <diffuse>0.05 0.40 0.88 1</diffuse>
+          <specular>0.38 0.38 0.40 1</specular>
+        </material>
+      </visual>
+
+      <!-- Stack743 + MTF-02P + Pololu BEC (Matte black PCB per real hardware) -->
+      <visual name="gdrone_stack_electronics">
+        <pose>0 0 0 0 0 -1.5707963</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>model://gdrone/meshes/gdrone_stack_electronics.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.06 0.06 0.07 1</ambient>
+          <diffuse>0.10 0.10 0.11 1</diffuse>
+          <specular>0.30 0.30 0.30 1</specular>
+        </material>
+      </visual>
+
+      <!-- Aluminum M3 Standoffs & Screws (Anodized silver metal) -->
+      <visual name="gdrone_hardware_al">
+        <pose>0 0 0 0 0 -1.5707963</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>model://gdrone/meshes/gdrone_hardware_al.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.75 0.77 0.80 1</ambient>
+          <diffuse>0.84 0.86 0.90 1</diffuse>
+          <specular>0.85 0.85 0.85 1</specular>
+          <pbr>
+            <metal>
+              <roughness>0.22</roughness>
+              <metalness>0.90</metalness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+
+      <!-- Red 12AWG Power Wires -->
+      <visual name="gdrone_wires_red">
+        <pose>0 0 0 0 0 -1.5707963</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>model://gdrone/meshes/gdrone_wires_red.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.80 0.08 0.08 1</ambient>
+          <diffuse>0.90 0.12 0.12 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- Black Wires & Wi-Fi Antenna -->
+      <visual name="gdrone_wires_black">
+        <pose>0 0 0 0 0 -1.5707963</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>model://gdrone/meshes/gdrone_wires_black.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.06 0.06 0.07 1</ambient>
+          <diffuse>0.10 0.10 0.12 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- XT60 Power Connector (Classic yellow) -->
+      <visual name="gdrone_xt60">
+        <pose>0 0 0 0 0 -1.5707963</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>model://gdrone/meshes/gdrone_xt60.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.90 0.72 0.05 1</ambient>
+          <diffuse>0.98 0.80 0.08 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- Simplified outer bounding collision (includes prop guards) -->
+      <collision name="base_link_collision">
+        <pose>0 0 0.043 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.346 0.390 0.086</size>
+          </box>
+        </geometry>
+        <surface>
+          <contact>
+            <ode>
+              <min_depth>0.001</min_depth>
+              <max_vel>0</max_vel>
+            </ode>
+          </contact>
+          <friction>
+            <ode>
+              <mu>0.8</mu>
+              <mu2>0.8</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+
+      <!-- PX4 Core Sensors (Baro, Mag, IMU) -->
+      <sensor name="air_pressure_sensor" type="air_pressure">
+        <gz_frame_id>base_link</gz_frame_id>
+        <always_on>1</always_on>
+        <update_rate>50</update_rate>
+        <air_pressure>
+          <pressure>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>3</stddev>
+            </noise>
+          </pressure>
+        </air_pressure>
+      </sensor>
+
+      <sensor name="magnetometer_sensor" type="magnetometer">
+        <gz_frame_id>base_link</gz_frame_id>
+        <always_on>1</always_on>
+        <update_rate>100</update_rate>
+        <magnetometer>
+          <x><noise type="gaussian"><stddev>3e-7</stddev></noise></x>
+          <y><noise type="gaussian"><stddev>3e-7</stddev></noise></y>
+          <z><noise type="gaussian"><stddev>3e-7</stddev></noise></z>
+        </magnetometer>
+      </sensor>
+
+      <sensor name="imu_sensor" type="imu">
+        <gz_frame_id>base_link</gz_frame_id>
+        <always_on>1</always_on>
+        <update_rate>250</update_rate>
+        <imu>
+          <angular_velocity>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.00637</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.00637</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.00686</stddev></noise></z>
+          </linear_acceleration>
+        </imu>
+      </sensor>
+    </link>
+
+    <!-- =================================================================== -->
+    <!-- ORBBEC GEMINI 2 (Datasheet v1.0 exact specs & CAD optical centers)  -->
+    <!-- Housing center in FLU: (+0.1183, 0.0, +0.0733) m                    -->
+    <!--   - Left IR  : y = +0.025 m (50 mm stereo baseline, H 91° x V 66°)  -->
+    <!--   - Right IR : y = -0.025 m (50 mm stereo baseline, H 91° x V 66°)  -->
+    <!--   - Depth    : aligned to Left IR (0.15-10 m, H 91° x V 66°, 30Hz)  -->
+    <!--   - RGB      : y = -0.014 m (16:9 640x360, H 86° x V 55°, 30Hz)     -->
+    <!--   - Camera IMU: 6-DoF @ 200 Hz (Datasheet range: 50-2000 Hz)        -->
+    <!-- =================================================================== -->
+    <link name="gemini2_link">
+      <pose relative_to="base_link">0.1183 0.0 0.0733 0 0 0</pose>
+      <inertial>
+        <mass>0.001</mass>
+        <inertia>
+          <ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+
+      <!-- Depth Camera (aligned with Left IR optical center, +25 mm) -->
+      <sensor name="gemini2_depth" type="depth_camera">
+        <gz_frame_id>gemini2_depth_optical_frame</gz_frame_id>
+        <pose>0 0.025 0 0 0 0</pose>
+        <always_on>1</always_on>
+        <update_rate>30</update_rate>
+        <visualize>false</visualize>
+        <topic>/GDrone/cam/depth/image_raw</topic>
+        <camera>
+          <horizontal_fov>1.58825</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>400</height>
+            <format>R_FLOAT32</format>
+          </image>
+          <clip>
+            <near>0.15</near>
+            <far>10.0</far>
+          </clip>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.008</stddev>
+          </noise>
+        </camera>
+      </sensor>
+
+      <!-- Left Stereo IR Camera (Global Shutter 850 nm, +25 mm) -->
+      <sensor name="gemini2_left_ir" type="camera">
+        <gz_frame_id>gemini2_left_ir_optical_frame</gz_frame_id>
+        <pose>0 0.025 0 0 0 0</pose>
+        <always_on>1</always_on>
+        <update_rate>30</update_rate>
+        <visualize>false</visualize>
+        <topic>/GDrone/cam/left_ir/image_raw</topic>
+        <camera>
+          <horizontal_fov>1.58825</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>400</height>
+            <format>L8</format>
+          </image>
+          <clip>
+            <near>0.10</near>
+            <far>15.0</far>
+          </clip>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.005</stddev>
+          </noise>
+        </camera>
+      </sensor>
+
+      <!-- Right Stereo IR Camera (Global Shutter 850 nm, -25 mm -> 50 mm baseline) -->
+      <sensor name="gemini2_right_ir" type="camera">
+        <gz_frame_id>gemini2_right_ir_optical_frame</gz_frame_id>
+        <pose>0 -0.025 0 0 0 0</pose>
+        <always_on>1</always_on>
+        <update_rate>30</update_rate>
+        <visualize>false</visualize>
+        <topic>/GDrone/cam/right_ir/image_raw</topic>
+        <camera>
+          <horizontal_fov>1.58825</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>400</height>
+            <format>L8</format>
+          </image>
+          <clip>
+            <near>0.10</near>
+            <far>15.0</far>
+          </clip>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.005</stddev>
+          </noise>
+        </camera>
+      </sensor>
+
+      <!-- RGB Camera (16:9 640x360, H 86° x V 55°, offset -14 mm per Datasheet p.6) -->
+      <sensor name="gemini2_rgb" type="camera">
+        <gz_frame_id>gemini2_color_optical_frame</gz_frame_id>
+        <pose>0 -0.014 0 0 0 0</pose>
+        <always_on>1</always_on>
+        <update_rate>30</update_rate>
+        <visualize>false</visualize>
+        <topic>/GDrone/cam/color/image_raw</topic>
+        <camera>
+          <horizontal_fov>1.50098</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>360</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.10</near>
+            <far>25.0</far>
+          </clip>
+        </camera>
+      </sensor>
+
+      <!-- Built-in 6-DoF Camera IMU (Datasheet: 50-2000 Hz, configured @ 200 Hz) -->
+      <sensor name="gemini2_imu" type="imu">
+        <gz_frame_id>gemini2_imu_frame</gz_frame_id>
+        <always_on>1</always_on>
+        <update_rate>200</update_rate>
+        <topic>/GDrone/cam/imu</topic>
+        <imu>
+          <angular_velocity>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.0005</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.0005</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.0005</stddev></noise></z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.005</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.005</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.005</stddev></noise></z>
+          </linear_acceleration>
+        </imu>
+      </sensor>
+    </link>
+    <joint name="gemini2_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>gemini2_link</child>
+    </joint>
+
+    <!-- =================================================================== -->
+    <!-- MTF-01 / MTF-02P (Downward Single-Point LiDAR + Optical Flow)       -->
+    <!-- CAD Bezel bottom: (0, 0, +11.5) mm -> FLU: (0.0, 0.0, +0.0115) m    -->
+    <!-- Link names match PX4 GZBridge: lidar_sensor_link and flow_link      -->
+    <!-- =================================================================== -->
+    <link name="lidar_sensor_link">
+      <pose relative_to="base_link">0.0 0.0 0.0115 0 1.5707963 0</pose>
+      <inertial>
+        <mass>0.001</mass>
+        <inertia>
+          <ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+
+      <!-- Single-point downward LiDAR (MTF-01: 0.02 m - 8.0 m @ 50 Hz) -->
+      <sensor name="lidar" type="gpu_lidar">
+        <gz_frame_id>lidar_sensor_link</gz_frame_id>
+        <pose>0 0 0 3.14159 0 0</pose>
+        <always_on>1</always_on>
+        <update_rate>50</update_rate>
+        <visualize>true</visualize>
+        <ray>
+          <scan>
+            <horizontal>
+              <samples>1</samples>
+              <resolution>1</resolution>
+              <min_angle>0</min_angle>
+              <max_angle>0</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>1</samples>
+              <resolution>1</resolution>
+              <min_angle>0</min_angle>
+              <max_angle>0</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.02</min>
+            <max>8.0</max>
+            <resolution>0.005</resolution>
+          </range>
+        </ray>
+      </sensor>
+    </link>
+    <joint name="lidar_sensor_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>lidar_sensor_link</child>
+    </joint>
+
+    <link name="flow_link">
+      <pose relative_to="base_link">0.0 0.0 0.0115 0 0 0</pose>
+      <inertial>
+        <mass>0.001</mass>
+        <inertia>
+          <ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+
+      <!-- Optical Flow camera + PX4 optical_flow custom sensor -->
+      <sensor name="flow_camera" type="camera">
+        <gz_frame_id>flow_link</gz_frame_id>
+        <pose>0 0 0 0 1.5707963 0</pose>
+        <always_on>1</always_on>
+        <update_rate>50</update_rate>
+        <visualize>false</visualize>
+        <camera>
+          <horizontal_fov>0.733038</horizontal_fov>
+          <image>
+            <width>100</width>
+            <height>100</height>
+          </image>
+          <clip>
+            <near>0.05</near>
+            <far>10.0</far>
+          </clip>
+        </camera>
+      </sensor>
+      <sensor name="optical_flow" type="custom" gz:type="optical_flow">
+        <gz_frame_id>flow_link</gz_frame_id>
+        <always_on>1</always_on>
+        <update_rate>50</update_rate>
+        <visualize>false</visualize>
+      </sensor>
+    </link>
+    <joint name="optical_flow_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>flow_link</child>
+    </joint>
+
+    <!-- =================================================================== -->
+    <!-- 4 ROTORS (PX4 Quad-X convention, exact P2505 motor positions)       -->
+    <!-- Motor 0: FR (CCW) (+0.0855, -0.1075, +0.0419)                       -->
+    <!-- Motor 1: RL (CCW) (-0.0855, +0.1075, +0.0419)                       -->
+    <!-- Motor 2: FL (CW)  (+0.0855, +0.1075, +0.0419)                       -->
+    <!-- Motor 3: RR (CW)  (-0.0855, -0.1075, +0.0419)                       -->
+    <!-- =================================================================== -->
+    <link name="rotor_0">
+      <pose>0.0855 -0.1075 0.0419 0 0 0</pose>
+      <inertial>
+        <mass>0.007</mass>
+        <inertia>
+          <ixx>1.0e-5</ixx><iyy>1.0e-5</iyy><izz>2.0e-5</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="rotor_0_visual">
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>model://gdrone/meshes/prop_t6143_3_fr_ccw.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.85 0.25 0.10 1</ambient>
+          <diffuse>0.90 0.30 0.12 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <joint name="rotor_0_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_0</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit><lower>-1e+16</lower><upper>1e+16</upper></limit>
+      </axis>
+    </joint>
+
+    <link name="rotor_1">
+      <pose>-0.0855 0.1075 0.0419 0 0 0</pose>
+      <inertial>
+        <mass>0.007</mass>
+        <inertia>
+          <ixx>1.0e-5</ixx><iyy>1.0e-5</iyy><izz>2.0e-5</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="rotor_1_visual">
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>model://gdrone/meshes/prop_t6143_3_rl_ccw.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.15 0.15 0.15 1</ambient>
+          <diffuse>0.20 0.20 0.20 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <joint name="rotor_1_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_1</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit><lower>-1e+16</lower><upper>1e+16</upper></limit>
+      </axis>
+    </joint>
+
+    <link name="rotor_2">
+      <pose>0.0855 0.1075 0.0419 0 0 0</pose>
+      <inertial>
+        <mass>0.007</mass>
+        <inertia>
+          <ixx>1.0e-5</ixx><iyy>1.0e-5</iyy><izz>2.0e-5</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="rotor_2_visual">
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>model://gdrone/meshes/prop_t6143_3_fl_cw.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.85 0.25 0.10 1</ambient>
+          <diffuse>0.90 0.30 0.12 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <joint name="rotor_2_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_2</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit><lower>-1e+16</lower><upper>1e+16</upper></limit>
+      </axis>
+    </joint>
+
+    <link name="rotor_3">
+      <pose>-0.0855 -0.1075 0.0419 0 0 0</pose>
+      <inertial>
+        <mass>0.007</mass>
+        <inertia>
+          <ixx>1.0e-5</ixx><iyy>1.0e-5</iyy><izz>2.0e-5</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="rotor_3_visual">
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>model://gdrone/meshes/prop_t6143_3_rr_cw.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.15 0.15 0.15 1</ambient>
+          <diffuse>0.20 0.20 0.20 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <joint name="rotor_3_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_3</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit><lower>-1e+16</lower><upper>1e+16</upper></limit>
+      </axis>
+    </joint>
+
+    <!-- =================================================================== -->
+    <!-- PX4 MULTICOPTER MOTOR MODEL PLUGINS                                 -->
+    <!-- =================================================================== -->
+    <plugin filename="gz-sim-multicopter-motor-model-system"
+      name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_0_joint</jointName>
+      <linkName>rotor_0</linkName>
+      <turningDirection>ccw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>1100.0</maxRotVelocity>
+      <motorConstant>7.5e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>0</motorNumber>
+      <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+
+    <plugin filename="gz-sim-multicopter-motor-model-system"
+      name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_1_joint</jointName>
+      <linkName>rotor_1</linkName>
+      <turningDirection>ccw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>1100.0</maxRotVelocity>
+      <motorConstant>7.5e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>1</motorNumber>
+      <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+
+    <plugin filename="gz-sim-multicopter-motor-model-system"
+      name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_2_joint</jointName>
+      <linkName>rotor_2</linkName>
+      <turningDirection>cw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>1100.0</maxRotVelocity>
+      <motorConstant>7.5e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>2</motorNumber>
+      <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+
+    <plugin filename="gz-sim-multicopter-motor-model-system"
+      name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_3_joint</jointName>
+      <linkName>rotor_3</linkName>
+      <turningDirection>cw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>1100.0</maxRotVelocity>
+      <motorConstant>7.5e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>3</motorNumber>
+      <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+  </model>
+</sdf>

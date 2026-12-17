@@ -1,0 +1,73 @@
+#!/bin/sh
+#
+# @name Gazebo GDrone (Indoor Depth + MTF-01 Optical Flow & LiDAR)
+#
+# @type Quadrotor
+#
+
+. ${R}etc/init.d/rc.mc_defaults
+
+PX4_SIMULATOR=${PX4_SIMULATOR:=gz}
+PX4_GZ_WORLD=${PX4_GZ_WORLD:=indoor_corridor}
+PX4_SIM_MODEL=${PX4_SIM_MODEL:=gdrone}
+
+param set-default SIM_GZ_EN 1
+
+param set-default CA_AIRFRAME 0
+param set-default CA_ROTOR_COUNT 4
+
+# Exact GDrone P2505 motor positions in FRD (+X Forward, +Y Right)
+# Motor 0: FR (CCW)
+param set-default CA_ROTOR0_PX 0.0855
+param set-default CA_ROTOR0_PY 0.1075
+param set-default CA_ROTOR0_KM 0.05
+
+# Motor 1: RL (CCW)
+param set-default CA_ROTOR1_PX -0.0855
+param set-default CA_ROTOR1_PY -0.1075
+param set-default CA_ROTOR1_KM 0.05
+
+# Motor 2: FL (CW)
+param set-default CA_ROTOR2_PX 0.0855
+param set-default CA_ROTOR2_PY -0.1075
+param set-default CA_ROTOR2_KM -0.05
+
+# Motor 3: RR (CW)
+param set-default CA_ROTOR3_PX -0.0855
+param set-default CA_ROTOR3_PY 0.1075
+param set-default CA_ROTOR3_KM -0.05
+
+param set-default SIM_GZ_EC_FUNC1 101
+param set-default SIM_GZ_EC_FUNC2 102
+param set-default SIM_GZ_EC_FUNC3 103
+param set-default SIM_GZ_EC_FUNC4 104
+
+param set-default SIM_GZ_EC_MIN1 150
+param set-default SIM_GZ_EC_MIN2 150
+param set-default SIM_GZ_EC_MIN3 150
+param set-default SIM_GZ_EC_MIN4 150
+
+param set-default SIM_GZ_EC_MAX1 1100
+param set-default SIM_GZ_EC_MAX2 1100
+param set-default SIM_GZ_EC_MAX3 1100
+param set-default SIM_GZ_EC_MAX4 1100
+
+param set-default MPC_THR_HOVER 0.54
+param set-default NAV_DLL_ACT 0
+param set-default COM_RC_IN_MODE 4
+param set-default COM_ARM_WO_GPS 1
+param set-default CBRK_SUPPLY_CHK 894281
+param set-default MIS_TAKEOFF_ALT 10.0
+
+# Indoor GPS-denied flight (MTF-01 Optical Flow + Single-Point LiDAR + Baro)
+param set-default SYS_HAS_GPS 0
+param set-default SIM_GPS_USED 0
+param set-default EKF2_GPS_CTRL 0
+param set-default EKF2_HGT_REF 0
+param set-default EKF2_RNG_CTRL 1
+param set-default EKF2_OF_CTRL 1
+
+# Drag Specific Force
+param set-default EKF2_BCOEF_X 0.0
+param set-default EKF2_BCOEF_Y 0.0
+param set-default EKF2_MCOEF 0.12

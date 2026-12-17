@@ -1,0 +1,65 @@
+# ROS 2 Jazzy <-> Gazebo Harmonic bridge for GDrone (Orbbec Gemini 2 Datasheet v1.0 + Clock)
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+
+# Depth (640x400 @ 30Hz, H 91° x V 66°, 0.15-10m)
+- ros_topic_name: "/GDrone/cam/depth/image_raw"
+  gz_topic_name: "/GDrone/cam/depth/image_raw"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/GDrone/cam/depth/camera_info"
+  gz_topic_name: "/GDrone/cam/depth/camera_info"
+  ros_type_name: "sensor_msgs/msg/CameraInfo"
+  gz_type_name: "gz.msgs.CameraInfo"
+  direction: GZ_TO_ROS
+
+# Left Stereo IR (640x400 @ 30Hz, mono8, +25mm)
+- ros_topic_name: "/GDrone/cam/left_ir/image_raw"
+  gz_topic_name: "/GDrone/cam/left_ir/image_raw"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/GDrone/cam/left_ir/camera_info"
+  gz_topic_name: "/GDrone/cam/left_ir/camera_info"
+  ros_type_name: "sensor_msgs/msg/CameraInfo"
+  gz_type_name: "gz.msgs.CameraInfo"
+  direction: GZ_TO_ROS
+
+# Right Stereo IR (640x400 @ 30Hz, mono8, -25mm -> 50mm baseline)
+- ros_topic_name: "/GDrone/cam/right_ir/image_raw"
+  gz_topic_name: "/GDrone/cam/right_ir/image_raw"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/GDrone/cam/right_ir/camera_info"
+  gz_topic_name: "/GDrone/cam/right_ir/camera_info"
+  ros_type_name: "sensor_msgs/msg/CameraInfo"
+  gz_type_name: "gz.msgs.CameraInfo"
+  direction: GZ_TO_ROS
+
+# RGB (16:9 640x360 @ 30Hz, H 86° x V 55°, -14mm)
+- ros_topic_name: "/GDrone/cam/color/image_raw"
+  gz_topic_name: "/GDrone/cam/color/image_raw"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/GDrone/cam/color/camera_info"
+  gz_topic_name: "/GDrone/cam/color/camera_info"
+  ros_type_name: "sensor_msgs/msg/CameraInfo"
+  gz_type_name: "gz.msgs.CameraInfo"
+  direction: GZ_TO_ROS
+
+# Built-in 6-DoF Camera IMU (200 Hz)
+- ros_topic_name: "/GDrone/cam/imu"
+  gz_topic_name: "/GDrone/cam/imu"
+  ros_type_name: "sensor_msgs/msg/Imu"
+  gz_type_name: "gz.msgs.IMU"
+  direction: GZ_TO_ROS
