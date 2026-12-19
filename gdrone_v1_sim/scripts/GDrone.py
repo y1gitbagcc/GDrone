@@ -256,7 +256,7 @@ def main():
 
         def fmu_up():
             return "successfully created rt/fmu/out" in (RUN / "px4.log").read_text(errors="ignore")
-        end = time.time() + 20
+        end = time.time() + 60
         while time.time() < end and not fmu_up():
             time.sleep(1)
         print("XRCE-DDS: PX4 connected, /fmu topics are up." if fmu_up()

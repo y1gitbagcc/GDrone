@@ -2,7 +2,8 @@
 # Runs inside the container (CI): the simulation starts, every bridge delivers data, the drone flies without GPS,
 # everything closes, and the window drives a second run. Screenshots and logs go to $1.
 set -eo pipefail
-S=/root/drone_ws/src/gdrone_v1_sim/scripts
+S=${GDRONE_SCRIPTS:-$HOME/drone_ws/src/gdrone_v1_sim/scripts}
+HERE=$(cd "$(dirname "$0")" && pwd)
 OUT=${1:-/tmp/smoke}
 mkdir -p "$OUT"
 collect() { cp /tmp/gdrone_v1_sim/*.log /tmp/gdrone.out /tmp/gdrone_flight.json "$OUT"/ 2>/dev/null || true; }
@@ -21,7 +22,7 @@ grep -q '^READY' /tmp/gdrone.out
 grep -q 'PX4 connected' /tmp/gdrone.out
 
 echo "== 2. data on every bridge"
-bash -c 'source /opt/ros/jazzy/setup.bash && source /root/uav_ws/install/local_setup.bash && python3 /root/check_topics.py'
+bash -c 'source /opt/ros/jazzy/setup.bash && source "$HOME/uav_ws/install/local_setup.bash" && python3 "$0"' "$HERE/check_topics.py"
 
 echo "== 3. fly (optical flow + lidar)"
 python3 -u $S/sitl_offboard_test.py 1.2 10
@@ -34,5 +35,5 @@ if pgrep -af 'bin/px4|gz sim|parameter_bridge'; then echo "processes left behind
 collect
 
 echo "== 5. the window"
-python3 /root/check_gui.py "$OUT"
+GDRONE_SCRIPTS=$S python3 "$HERE/check_gui.py" "$OUT"
 echo "ALL CHECKS PASSED"

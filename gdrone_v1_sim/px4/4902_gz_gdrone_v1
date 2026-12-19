@@ -71,6 +71,9 @@ param set-default EKF2_OF_POS_X -0.005
 param set-default EKF2_OF_POS_Y -0.001
 param set-default EKF2_OF_POS_Z 0.041
 param set-default COM_ARM_WO_GPS 1
+# SIMULATION: /fmu timestamps follow PX4's (simulated) clock, like /clock. Agent time sync only converges slowly or
+# not at all when the simulator runs slower than real time, and /fmu topics only appear after it.
+param set-default UXRCE_DDS_SYNCT 0
 # SIMULATION ONLY: no RC transmitter, power check skipped
 param set-default COM_RC_IN_MODE 4
 param set-default CBRK_SUPPLY_CHK 894281

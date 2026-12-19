@@ -7,6 +7,7 @@ import rclpy
 from px4_msgs.msg import VehicleOdometry
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data as QOS
+from rosgraph_msgs.msg import Clock
 from sensor_msgs.msg import Image, Imu, LaserScan
 from tf2_msgs.msg import TFMessage
 
@@ -33,12 +34,16 @@ def on_tf(msg):
 for topic, kind in TOPICS.items():
     node.create_subscription(kind, topic, on(topic), QOS)
 node.create_subscription(TFMessage, "/tf", on_tf, 50)
+clock = []
+node.create_subscription(Clock, "/clock", lambda m: clock.append((time.time(), m.clock.sec + m.clock.nanosec * 1e-9)), QOS)
 
 end = time.time() + 90
 while time.time() < end and not all(v >= 5 for v in count.values()):
     rclpy.spin_once(node, timeout_sec=0.05)
 for name, n in count.items():
     print(f"  {name:30s} {n} messages")
+if len(clock) > 1:
+    print(f"  simulation speed: {(clock[-1][1] - clock[0][1]) / max(clock[-1][0] - clock[0][0], 1e-6):.2f}x real time")
 node.destroy_node()
 rclpy.shutdown()
 sys.exit(0 if all(count.values()) else 1)

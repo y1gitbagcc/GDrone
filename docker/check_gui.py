@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Drive the launcher window: Start a real simulation, wait for Ready, Stop, and save screenshots."""
+import os
 import subprocess
 import sys
 import time
@@ -7,7 +8,7 @@ import time
 from PyQt5.QtCore import QProcess
 from PyQt5.QtWidgets import QApplication
 
-sys.path.insert(0, "/root/drone_ws/src/gdrone_v1_sim/scripts")
+sys.path.insert(0, os.environ.get("GDRONE_SCRIPTS", "/root/drone_ws/src/gdrone_v1_sim/scripts"))
 app = QApplication([])
 import GDrone_gui  # noqa: E402
 

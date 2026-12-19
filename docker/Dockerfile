@@ -25,11 +25,8 @@ RUN git clone --filter=blob:none https://github.com/PX4/PX4-Autopilot.git /root/
  && git submodule update --init --filter=blob:none Tools/simulation/gz \
  && python3 -m pip install --break-system-packages --no-cache-dir -r Tools/setup/requirements.txt "numpy<2"
 
-# only what the PX4 install needs, so editing the scripts does not rebuild PX4
-COPY gdrone_v1_sim/px4    /root/drone_ws/src/gdrone_v1_sim/px4
-COPY gdrone_v1_sim/models /root/drone_ws/src/gdrone_v1_sim/models
-COPY gdrone_v1_sim/worlds /root/drone_ws/src/gdrone_v1_sim/worlds
-RUN /root/drone_ws/src/gdrone_v1_sim/px4/install_to_px4.sh /root/PX4-Autopilot
+# build PX4 once before adding GDrone, so a change in the model or airframe only rebuilds what changed
+RUN cd /root/PX4-Autopilot && make px4_sitl_default
 
 # px4_msgs and the XRCE-DDS agent
 RUN git clone --filter=blob:none https://github.com/PX4/px4_msgs.git /root/uav_ws/src/px4_msgs \
@@ -37,6 +34,12 @@ RUN git clone --filter=blob:none https://github.com/PX4/px4_msgs.git /root/uav_w
  && git clone --depth 1 --branch "$XRCE_AGENT_TAG" https://github.com/eProsima/Micro-XRCE-DDS-Agent.git /root/uav_ws/src/Micro-XRCE-DDS-Agent \
  && cd /root/uav_ws && bash -c 'source /opt/ros/jazzy/setup.bash && colcon build --cmake-args -DUAGENT_USE_SYSTEM_FASTDDS=ON -DUAGENT_USE_SYSTEM_FASTCDR=ON' \
  && rm -rf build log
+
+# only what the PX4 install needs, so editing the scripts does not rebuild PX4
+COPY gdrone_v1_sim/px4    /root/drone_ws/src/gdrone_v1_sim/px4
+COPY gdrone_v1_sim/models /root/drone_ws/src/gdrone_v1_sim/models
+COPY gdrone_v1_sim/worlds /root/drone_ws/src/gdrone_v1_sim/worlds
+RUN /root/drone_ws/src/gdrone_v1_sim/px4/install_to_px4.sh /root/PX4-Autopilot
 
 # this package
 COPY gdrone_v1_sim /root/drone_ws/src/gdrone_v1_sim
