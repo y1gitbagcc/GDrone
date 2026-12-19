@@ -1,0 +1,19 @@
+#!/bin/bash
+# CI: what a new user gets. In an empty Ubuntu 24.04 container, run setup.sh as a normal user, then the smoke test.
+# /src = the repository (read only), /ci = where screenshots and logs go.
+set -e
+apt-get update -qq
+apt-get install -y -qq sudo >/dev/null
+useradd -m -s /bin/bash tester
+echo "tester ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/tester
+cp -r /src /home/tester/GDrone
+chown -R tester: /home/tester/GDrone /ci
+
+su - tester -c 'cd GDrone && ./setup.sh'
+echo "=== setup.sh again, now with a PX4 and a workspace already in the home folder: it must use them"
+su - tester -c 'ln -s ~/GDrone/external/PX4-Autopilot ~/PX4-Autopilot && ln -s ~/GDrone ~/uav_ws && cd GDrone && ./setup.sh'
+su - tester -c 'cat GDrone/external/gdrone.env && grep -q "PX4_DIR=/home/tester/PX4-Autopilot" GDrone/external/gdrone.env && grep -q "PX4_MSGS_WS=/home/tester/uav_ws" GDrone/external/gdrone.env && grep -q "UXRCE_BIN=/home/tester/uav_ws" GDrone/external/gdrone.env'
+su - tester -c 'cd GDrone && ./run.sh --list | head -5'
+
+apt-get install -y -qq xvfb xauth >/dev/null     # a virtual screen, only for this test
+su - tester -c 'cd GDrone && QT_QPA_PLATFORM=xcb xvfb-run -a -s "-screen 0 1280x800x24" bash tests/smoke_test.sh /ci'

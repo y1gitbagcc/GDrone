@@ -8,7 +8,7 @@ import time
 from PyQt5.QtCore import QProcess
 from PyQt5.QtWidgets import QApplication
 
-sys.path.insert(0, os.environ.get("GDRONE_SCRIPTS", "/root/drone_ws/src/gdrone_v1_sim/scripts"))
+sys.path.insert(0, os.environ.get("GDRONE_SCRIPTS") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gdrone_v1_sim", "scripts"))
 app = QApplication([])
 import GDrone_gui  # noqa: E402
 

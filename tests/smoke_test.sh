@@ -1,9 +1,12 @@
 #!/bin/bash
-# Runs inside the container (CI): the simulation starts, every bridge delivers data, the drone flies without GPS,
+# After setup.sh (needs a display, e.g. xvfb-run): the simulation starts, every bridge delivers data, the drone flies without GPS,
 # everything closes, and the window drives a second run. Screenshots and logs go to $1.
 set -eo pipefail
-S=${GDRONE_SCRIPTS:-$HOME/drone_ws/src/gdrone_v1_sim/scripts}
 HERE=$(cd "$(dirname "$0")" && pwd)
+WS=${GDRONE_WS:-$(dirname "$HERE")}
+S=${GDRONE_SCRIPTS:-$WS/gdrone_v1_sim/scripts}
+if [ -f "$WS/external/gdrone.env" ]; then set -a; . "$WS/external/gdrone.env"; set +a; fi
+PX4_WS=${PX4_MSGS_WS:-$WS}
 OUT=${1:-/tmp/smoke}
 mkdir -p "$OUT"
 collect() { cp /tmp/gdrone_v1_sim/*.log /tmp/gdrone.out /tmp/gdrone_flight.json "$OUT"/ 2>/dev/null || true; }
@@ -22,7 +25,7 @@ grep -q '^READY' /tmp/gdrone.out
 grep -q 'PX4 connected' /tmp/gdrone.out
 
 echo "== 2. data on every bridge"
-bash -c 'source /opt/ros/jazzy/setup.bash && source "$HOME/uav_ws/install/local_setup.bash" && python3 "$0"' "$HERE/check_topics.py"
+bash -c 'source /opt/ros/jazzy/setup.bash && source "$1/install/local_setup.bash" && python3 "$0"' "$HERE/check_topics.py" "$PX4_WS"
 
 echo "== 3. fly (optical flow + lidar)"
 speed() { GZ_IP=127.0.0.1 timeout 20 gz topic -e -t /world/indoor_corridor/stats -n 1 2>/dev/null | awk '/real_time_factor/{printf "%.2f", $2}'; }

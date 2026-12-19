@@ -25,9 +25,6 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 HOME = Path.home()
-PX4 = Path(os.environ.get("PX4_DIR", HOME / "PX4-Autopilot"))
-BUILD = PX4 / "build/px4_sitl_default"
-GZ = PX4 / "Tools/simulation/gz"
 HERE = Path(__file__).resolve().parent
 PKG = HERE.parent
 
@@ -41,8 +38,18 @@ def find_workspace():
 
 
 WS = find_workspace()
+# setup.sh records which PX4, px4_msgs and XRCE agent it found or built here (environment variables still win)
+CONFIG = WS / "external/gdrone.env"
+if CONFIG.exists():
+    for line in CONFIG.read_text().splitlines():
+        key, _, value = line.partition("=")
+        if value:
+            os.environ.setdefault(key, value)
+PX4 = Path(os.environ.get("PX4_DIR") or HOME / "PX4-Autopilot")
+BUILD = PX4 / "build/px4_sitl_default"
+GZ = PX4 / "Tools/simulation/gz"
 RUN = Path("/tmp/gdrone_v1_sim")          # temporary model copy and process output
-PX4_WS = Path(os.environ.get("PX4_MSGS_WS", HOME / "uav_ws"))           # workspace with px4_msgs and the XRCE agent
+PX4_WS = Path(os.environ.get("PX4_MSGS_WS") or (WS if (WS / "install/px4_msgs").exists() else HOME / "uav_ws"))   # px4_msgs + XRCE agent
 XRCE_BIN = os.environ.get("UXRCE_BIN") or shutil.which("MicroXRCEAgent") or str(PX4_WS / "install/microxrcedds_agent/bin/MicroXRCEAgent")
 NAME = "gdrone_v1_0"
 
@@ -196,15 +203,15 @@ def main():
     depth = parse_mode(a.depth, DEPTH_MODES[mode][2], f"depth ({mode})")
     color = parse_mode(a.color, {k: COLOR_FPS for k in COLOR_HFOV}, "color")
     if not (BUILD / "bin/px4").exists() or not (BUILD / "etc/init.d-posix/airframes/4902_gz_gdrone_v1").exists():
-        sys.exit(f"ERROR: PX4 is not installed/built. Run: {PKG}/px4/install_to_px4.sh")
+        sys.exit(f"ERROR: PX4 is not built in {PX4}. Run ./setup.sh (or {PKG}/px4/install_to_px4.sh).")
     if not (WS / "install/gdrone_v1_sim").exists():
-        sys.exit(f"ERROR: the ROS package is not built: cd {WS} && colcon build --packages-select gdrone_v1_sim")
+        sys.exit(f"ERROR: the ROS package is not built. Run ./setup.sh (or: cd {WS} && colcon build).")
     if subprocess.run(["pgrep", "-f", "bin/px4"], capture_output=True).returncode == 0:
         sys.exit("ERROR: PX4 is already running; close it first.")
     if subprocess.run(["pgrep", "-f", "gz sim.*\\.sdf"], capture_output=True).returncode == 0:
         sys.exit("ERROR: Gazebo is already running; close it first.")
     if not (PX4_WS / "install/px4_msgs").exists():
-        sys.exit(f"ERROR: px4_msgs not found in {PX4_WS}. Set PX4_MSGS_WS to the right folder.")
+        sys.exit(f"ERROR: px4_msgs not found in {PX4_WS}. Run ./setup.sh or set PX4_MSGS_WS.")
 
     if mode == "binned":
         print("Note: in binned mode the real camera works best at 0.15-2.5 m (the simulation does not degrade farther away).")
@@ -241,7 +248,9 @@ def main():
         else:
             if not Path(XRCE_BIN).exists():
                 sys.exit(f"ERROR: MicroXRCEAgent not found ({XRCE_BIN}). Set UXRCE_BIN to its path.")
-            agent = spawn([XRCE_BIN, "udp4", "-p", port], "xrce.log", env, ros=True)
+            lib = Path(XRCE_BIN).parent.parent / "lib"       # an agent from a workspace finds its library this way
+            agent_env = dict(env, LD_LIBRARY_PATH=f"{lib}:{env.get('LD_LIBRARY_PATH', '')}")
+            agent = spawn([XRCE_BIN, "udp4", "-p", port], "xrce.log", agent_env, ros=True)
 
         px4_env = dict(env, PX4_SYS_AUTOSTART="4902", PX4_SIM_MODEL="gz_gdrone_v1",
                        PX4_GZ_WORLD=w, PX4_GZ_MODEL_NAME=NAME)

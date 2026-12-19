@@ -5,24 +5,31 @@
 One command starts a chosen indoor world, the GDrone V1 quadrotor, PX4 SITL and the ROS 2 bridges.
 Gazebo Harmonic · PX4 · ROS 2 Jazzy · XRCE-DDS. No GPS: PX4 holds position with optical flow and a downward lidar.
 
-## Quick start (Linux + Docker)
+## Quick start (Ubuntu 24.04)
 
 ```bash
 git clone https://github.com/y1gitbagcc/GDrone.git
 cd GDrone
-./run.sh
+./setup.sh      # once: 20-40 minutes, asks for your sudo password
+./run.sh        # opens the launcher window
 ```
 
-The first run builds the image (20–40 minutes, about 12 GB of free disk). Then the launcher window opens:
-choose the world and camera modes, press **Start**, press **Stop** to close everything.
+In the window choose the world and camera modes, press **Start**, press **Stop** to close everything.
 
-You need:
+You need Ubuntu 24.04 on a 64-bit PC and, for flying, a graphics card. A computer with nothing installed needs about
+10 GB of free disk.
 
-- Linux with a desktop (X11 or XWayland) and Docker (`sudo apt install docker.io`, then
-  `sudo usermod -aG docker $USER` and log in again).
-- Graphics: Intel/AMD work out of the box. NVIDIA needs the
-  [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
-  `GDRONE_GPU=nvidia|dri|software` overrides the choice.
+`setup.sh` uses what you already have and only gets what is missing:
+
+| Piece | If you have it | If not |
+|---|---|---|
+| ROS 2 Jazzy, Gazebo Harmonic, build tools | used as they are | installed with `apt` (asks for your sudo password) |
+| PX4 in `~/PX4-Autopilot` (or `PX4_DIR`) | the GDrone airframe, model and worlds are added and SITL is rebuilt; its version is not changed | the tested version is downloaded into `external/` |
+| Micro XRCE-DDS Agent | used | built in this folder |
+| `px4_msgs` matching your PX4 | used | built in this folder |
+
+It is safe to run again, for example after `git pull`. To leave your PX4 alone and download a separate one:
+`PX4_DIR=download ./setup.sh`.
 
 ## Command line
 
@@ -30,9 +37,7 @@ You need:
 ./run.sh --list                                        # worlds and camera modes
 ./run.sh --world indoor_maze                           # start without the window
 ./run.sh --depth-mode binned --depth 640x400@60 --color 1920x1080@30
-./run.sh --headless                                    # no Gazebo window (also works on a server)
-./run.sh shell                                         # second terminal: a shell inside the running simulation
-./run.sh build                                         # rebuild after git pull
+./run.sh --headless                                    # no Gazebo window
 ```
 
 | Option | Values | Default |
@@ -56,29 +61,14 @@ Flying needs a textured floor, so use `indoor_corridor`, `indoor_maze` or `gdron
 | `/fmu/in/*`, `/fmu/out/*` | PX4 through XRCE-DDS (`px4_msgs`) |
 | `/tf` | `map → odom → base_link` and the drone's frames |
 
-The container uses the host network, so these are also visible to ROS 2 on your computer (same `ROS_DOMAIN_ID`).
 MAVLink is on UDP 14550, where QGroundControl finds it.
 
 ## Test flight
 
-With the simulation running:
+With the simulation running, in a second terminal:
 
 ```bash
-./run.sh shell
-python3 ~/drone_ws/src/gdrone_v1_sim/scripts/sitl_offboard_test.py 1.2 30   # climb to 1.2 m, hover 30 s, land
-```
-
-## Without Docker
-
-Ubuntu 24.04 with ROS 2 Jazzy, Gazebo Harmonic, [PX4](https://github.com/PX4/PX4-Autopilot) and a workspace
-(default `~/uav_ws`, override with `PX4_MSGS_WS`) holding `px4_msgs` and the Micro XRCE-DDS Agent. The exact versions
-are at the top of [docker/Dockerfile](docker/Dockerfile).
-
-```bash
-mkdir -p ~/drone_ws/src && cp -r gdrone_v1_sim ~/drone_ws/src/
-~/drone_ws/src/gdrone_v1_sim/px4/install_to_px4.sh ~/PX4-Autopilot
-cd ~/drone_ws && source /opt/ros/jazzy/setup.bash && colcon build
-src/gdrone_v1_sim/scripts/GDrone_gui.py
+python3 gdrone_v1_sim/scripts/sitl_offboard_test.py 1.2 30      # climb to 1.2 m, hover 30 s, land
 ```
 
 ## What to expect
@@ -90,7 +80,7 @@ src/gdrone_v1_sim/scripts/GDrone_gui.py
   slower than real time.
 - Flying needs a graphics card. Without one the simulation runs far below real time and, because Gazebo does not wait
   for PX4, the drone can become unstable.
-- Tested on Ubuntu 24.04. Windows and macOS are not tested.
+- Ubuntu 24.04 only. Other systems are not supported by `setup.sh`.
 
 The previous GDrone simulation (P2505 build) is kept, unchanged, in [legacy/](legacy/).
 
