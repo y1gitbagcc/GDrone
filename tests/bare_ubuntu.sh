@@ -13,6 +13,9 @@ su - tester -c 'cd GDrone && ./setup.sh'
 echo "=== setup.sh again, now with a PX4 and a workspace already in the home folder: it must use them"
 su - tester -c 'ln -s ~/GDrone/external/PX4-Autopilot ~/PX4-Autopilot && ln -s ~/GDrone ~/uav_ws && cd GDrone && ./setup.sh'
 su - tester -c 'cat GDrone/external/gdrone.env && grep -q "PX4_DIR=/home/tester/PX4-Autopilot" GDrone/external/gdrone.env && grep -q "PX4_MSGS_WS=/home/tester/uav_ws" GDrone/external/gdrone.env && grep -q "UXRCE_BIN=/home/tester/uav_ws" GDrone/external/gdrone.env'
+echo "=== paths given by hand, and a wrong one must stop with an error"
+su - tester -c 'cd GDrone && ./setup.sh --px4 ~/PX4-Autopilot --agent ~/uav_ws --msgs ~/uav_ws > /tmp/given.log 2>&1' || { cat /tmp/given.log; exit 1; }
+su - tester -c 'cd GDrone && ! ./setup.sh --agent /nonexistent'
 su - tester -c 'cd GDrone && ./run.sh --list | head -5'
 
 apt-get install -y -qq xvfb xauth >/dev/null     # a virtual screen, only for this test

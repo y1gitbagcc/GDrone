@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 # Installs what GDrone V1 still needs on Ubuntu 24.04 and builds it. Safe to run again (after "git pull", for example).
 #
-#   ./setup.sh
+#   ./setup.sh [--px4 FOLDER] [--agent PATH] [--msgs WORKSPACE]
 #
-# It uses what is already on your computer and only gets what is missing:
-#   - ROS 2 Jazzy, Gazebo Harmonic, build tools: installed with apt if missing (asks for your sudo password)
-#   - PX4: ~/PX4-Autopilot (or PX4_DIR) if you have it; one airframe, model and three worlds are added and SITL is
-#     rebuilt, your version is not changed. Otherwise the tested version is downloaded into external/.
-#     PX4_DIR=download ./setup.sh forces the download.
-#   - px4_msgs and the Micro XRCE-DDS Agent: yours if found, otherwise downloaded into external/
-# Everything it downloads or builds stays in this folder (external/, build/, install/, log/).
+#   --px4    your PX4-Autopilot folder (default: ~/PX4-Autopilot when it exists)
+#   --agent  the MicroXRCEAgent program, or the workspace that contains it
+#   --msgs   a ROS 2 workspace with a built px4_msgs that matches your PX4
+#
+# Without these options it searches the usual places, asks when something is not found, and remembers the answer.
+# Pass "download" instead of a path to leave yours alone and get the tested version into this folder.
+#
+# ROS 2 Jazzy, Gazebo Harmonic and build tools are installed with apt only if missing (asks for your sudo password).
+# In your PX4, one airframe, model and three worlds are added and SITL is rebuilt; its version is not changed.
+# Everything this script downloads or builds stays in this folder (external/, build/, install/, log/).
 set -eo pipefail
 
 # the versions this simulation is tested with
@@ -17,25 +20,128 @@ PX4_COMMIT=e1c28e27550114e85ddb8760ab3355eaa7a89d8a
 PX4_MSGS_COMMIT=7f7ebd2a372d0fa93f6c2b6a53c291b4ed4f608e
 XRCE_AGENT_TAG=v2.4.3
 
+die() { echo "ERROR: $*" >&2; exit 1; }
+step() { echo; echo "==> $*"; }
+
 # start from a clean environment, so a ROS, conda or venv setup in your shell does not leak into the build
 if [ -z "${GDRONE_CLEAN:-}" ]; then
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --px4 | --agent | --msgs) [ $# -ge 2 ] || die "$1 needs a path"; option=$1; value=$2; shift 2 ;;
+            --px4=* | --agent=* | --msgs=*) option=${1%%=*}; value=${1#*=}; shift ;;
+            -h | --help) sed -n '2,/^set /p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
+            *) die "unknown option $1 (see ./setup.sh --help)" ;;
+        esac
+        value=${value/#\~/$HOME}
+        [ "$value" = download ] || value=$(realpath -ms "$value")
+        case "$option" in
+            --px4) PX4_DIR=$value ;;
+            --agent) UXRCE_BIN=$value ;;
+            --msgs) PX4_MSGS_WS=$value ;;
+        esac
+    done
     exec env -i HOME="$HOME" USER="${USER:-$(id -un)}" TERM="${TERM:-dumb}" LANG=C.UTF-8 \
         PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
         http_proxy="${http_proxy:-}" https_proxy="${https_proxy:-}" PX4_DIR="${PX4_DIR:-}" \
-        PX4_MSGS_WS="${PX4_MSGS_WS:-}" UXRCE_BIN="${UXRCE_BIN:-}" \
-        GDRONE_SKIP_DISK_CHECK="${GDRONE_SKIP_DISK_CHECK:-}" GDRONE_CLEAN=1 bash "$(readlink -f "$0")" "$@"
+        PX4_MSGS_WS="${PX4_MSGS_WS:-}" UXRCE_BIN="${UXRCE_BIN:-}" STARTED_IN="$PWD" \
+        GDRONE_SKIP_DISK_CHECK="${GDRONE_SKIP_DISK_CHECK:-}" GDRONE_CLEAN=1 bash "$(readlink -f "$0")"
 fi
 
 ROOT=$(dirname "$(readlink -f "$0")")
 cd "$ROOT"
-die() { echo "ERROR: $*" >&2; exit 1; }
-step() { echo; echo "==> $*"; }
 
 . /etc/os-release
 [ "$ID" = ubuntu ] && [ "$VERSION_ID" = 24.04 ] || die "this script supports Ubuntu 24.04 only (this is $PRETTY_NAME)."
 [ "$(uname -m)" = x86_64 ] || die "this script supports 64-bit PCs (x86_64) only."
 [ "$(id -u)" -ne 0 ] || die "run it as your normal user, without sudo; it asks for your password when needed."
 
+# --- which PX4, XRCE agent and px4_msgs ---------------------------------------------------------------------------
+px4_at() { [ -d "$1/ROMFS/px4fmu_common" ] && echo "$1"; }
+agent_at() {        # the program itself, or a workspace / folder that contains it
+    local c
+    for c in "$1" "$1/install/microxrcedds_agent/bin/MicroXRCEAgent" "$1/bin/MicroXRCEAgent" "$1/MicroXRCEAgent"; do
+        if [ -f "$c" ] && [ -x "$c" ]; then echo "$c"; return 0; fi
+    done
+    return 1
+}
+msgs_at() {         # a workspace with a built px4_msgs, or its install folder
+    local w
+    for w in "$1" "$1/.."; do
+        if [ -d "$w/install/px4_msgs" ]; then (cd "$w" && pwd); return 0; fi
+    done
+    return 1
+}
+msgs_match() {      # was the px4_msgs in workspace $2 made for the PX4 in $1?
+    local odometry=$1/msg/versioned/VehicleOdometry.msg
+    [ -f "$odometry" ] || odometry=$1/msg/VehicleOdometry.msg
+    cmp -s "$odometry" "$2/install/px4_msgs/share/px4_msgs/msg/VehicleOdometry.msg"
+}
+find_msgs() {
+    local w
+    for w in "$HOME/uav_ws" "$HOME/ros2_ws" "$HOME"/*_ws; do
+        if msgs_match "$1" "$w"; then echo "$w"; return 0; fi
+    done
+    return 1
+}
+ask() {             # ask QUESTION CHECK: prints the checked path, or nothing when the user just presses Enter
+    local answer
+    [ -t 0 ] || return 0
+    while read -r -p "$1: " answer; do
+        [ -n "$answer" ] || return 0
+        answer=${answer/#\~/$HOME}
+        [[ $answer == /* ]] || answer=$STARTED_IN/$answer
+        if "$2" "$answer"; then return 0; fi
+        echo "  not found there: $answer" >&2
+    done
+}
+
+saved() { sed -n "s/^$1=//p" external/gdrone.env 2>/dev/null || true; }     # what an earlier run used
+
+case "$PX4_DIR" in
+    download) px4_dir="" ;;
+    "") px4_dir=$(saved PX4_DIR)
+        if [ "$px4_dir" = "$ROOT/external/PX4-Autopilot" ]; then
+            px4_dir=""
+        else
+            px4_dir=$(px4_at "$px4_dir") || px4_dir=$(px4_at "$HOME/PX4-Autopilot") ||
+                px4_dir=$(ask "PX4-Autopilot was not found. Type its folder, or press Enter to download it" px4_at)
+        fi ;;
+    *) px4_dir=$(px4_at "$PX4_DIR") || die "$PX4_DIR is not a PX4 source folder." ;;
+esac
+
+case "$UXRCE_BIN" in
+    download) agent="" ;;
+    "") agent=""
+        for c in "$(saved UXRCE_BIN)" "$(command -v MicroXRCEAgent || true)" "$(command -v micro-xrce-dds-agent || true)" \
+                 /snap/bin/micro-xrce-dds-agent "$HOME/uav_ws" "$HOME"/*_ws; do
+            if [ -n "$c" ] && agent=$(agent_at "$c"); then break; fi
+        done
+        [ -n "$agent" ] || agent=$(ask "Micro XRCE-DDS Agent was not found. Type its path, or press Enter to build it" agent_at) ;;
+    *) agent=$(agent_at "$UXRCE_BIN") || die "no MicroXRCEAgent in $UXRCE_BIN." ;;
+esac
+
+case "$PX4_MSGS_WS" in
+    download) msgs_ws=$ROOT ;;
+    "") msgs_ws=""
+        if [ -n "$px4_dir" ]; then
+            msgs_ws=$(saved PX4_MSGS_WS)
+            msgs_match "$px4_dir" "$msgs_ws" || msgs_ws=$(find_msgs "$px4_dir") ||
+                msgs_ws=$(ask "No px4_msgs for this PX4 was found. Type the workspace that has it, or press Enter to build it" msgs_at)
+            [ -n "$msgs_ws" ] || msgs_ws=$ROOT
+        fi ;;
+    *) msgs_ws=$(msgs_at "$PX4_MSGS_WS") || die "no built px4_msgs in $PX4_MSGS_WS." ;;
+esac
+
+step "What will be used (change with --px4, --agent, --msgs)"
+echo "  PX4:         ${px4_dir:-the tested version, downloaded into external/}"
+echo "  XRCE agent:  ${agent:-built in this folder}"
+case "$msgs_ws" in
+    "$ROOT") echo "  px4_msgs:    built in this folder" ;;
+    "") echo "  px4_msgs:    yours if one matches, otherwise built in this folder" ;;
+    *) echo "  px4_msgs:    $msgs_ws" ;;
+esac
+
+# --- system packages ----------------------------------------------------------------------------------------------
 step "ROS 2 Jazzy, Gazebo Harmonic, build tools"
 need=()
 for p in ros-jazzy-ros-base ros-jazzy-ros-gz ros-jazzy-robot-state-publisher ros-jazzy-xacro ros-jazzy-tf2-ros \
@@ -71,20 +177,15 @@ else
     sudo apt-get install -y --no-upgrade "${need[@]}"
 fi
 
+# --- PX4 ------------------------------------------------------------------------------------------------------------
 step "PX4"
 mkdir -p external
-if [ "$PX4_DIR" = download ]; then
-    PX4_DIR=""
-elif [ -z "$PX4_DIR" ] && [ -d "$HOME/PX4-Autopilot/ROMFS/px4fmu_common" ]; then
-    PX4_DIR=$HOME/PX4-Autopilot
-fi
-if [ -n "$PX4_DIR" ]; then
-    PX4=$PX4_DIR
-    [ -d "$PX4/ROMFS/px4fmu_common" ] || die "PX4_DIR=$PX4 is not a PX4 source folder."
+if [ -n "$px4_dir" ]; then
+    PX4=$px4_dir
     [ -d "$PX4/src/modules/simulation/gz_plugins/optical_flow" ] ||
-        die "the PX4 in $PX4 is too old for this simulation. Run: PX4_DIR=download ./setup.sh"
+        die "the PX4 in $PX4 is too old for this simulation. Run: ./setup.sh --px4 download"
     other=$(ls "$PX4/ROMFS/px4fmu_common/init.d-posix/airframes" | grep '^4902_' | grep -vx 4902_gz_gdrone_v1 || true)
-    [ -z "$other" ] || die "airframe number 4902 is already used in $PX4 by $other. Run: PX4_DIR=download ./setup.sh"
+    [ -z "$other" ] || die "airframe number 4902 is already used in $PX4 by $other. Run: ./setup.sh --px4 download"
     echo "using your PX4 in $PX4 (its version is not changed; tested with $PX4_COMMIT)"
 else
     PX4=$ROOT/external/PX4-Autopilot
@@ -105,25 +206,15 @@ fi
 step "PX4 SITL with the GDrone model (a first build takes 5-15 minutes)"
 bash gdrone_v1_sim/px4/install_to_px4.sh "$PX4"
 
+# --- px4_msgs and the XRCE agent --------------------------------------------------------------------------------
 step "px4_msgs and the XRCE-DDS agent"
-odometry=$PX4/msg/versioned/VehicleOdometry.msg
-[ -f "$odometry" ] || odometry=$PX4/msg/VehicleOdometry.msg
-msgs_ws=""
-for w in "$PX4_MSGS_WS" "$HOME/uav_ws" "$HOME/ros2_ws" "$HOME"/*_ws; do
-    # an existing px4_msgs is usable when it was built for this PX4
-    if [ -n "$w" ] && cmp -s "$odometry" "$w/install/px4_msgs/share/px4_msgs/msg/VehicleOdometry.msg"; then
-        msgs_ws=$w; break
-    fi
-done
-agent=""
-for c in "$UXRCE_BIN" "$(command -v MicroXRCEAgent || true)" "$(command -v micro-xrce-dds-agent || true)" \
-         /snap/bin/micro-xrce-dds-agent "$HOME/uav_ws/install/microxrcedds_agent/bin/MicroXRCEAgent" \
-         "$HOME"/*_ws/install/microxrcedds_agent/bin/MicroXRCEAgent; do
-    if [ -n "$c" ] && [ -x "$c" ]; then agent=$c; break; fi
-done
-
-if [ -n "$msgs_ws" ]; then
+if [ -z "$msgs_ws" ]; then
+    msgs_ws=$(find_msgs "$PX4") || msgs_ws=$ROOT
+fi
+if [ "$msgs_ws" != "$ROOT" ]; then
     echo "using px4_msgs from $msgs_ws"
+    msgs_match "$PX4" "$msgs_ws" ||
+        echo "WARNING: that px4_msgs was not made for this PX4; some /fmu topics may not arrive."
 else
     [ -d external/px4_msgs/.git ] || git clone --filter=blob:none https://github.com/PX4/px4_msgs.git external/px4_msgs
     git -C external/px4_msgs checkout -qf "$PX4_MSGS_COMMIT"
@@ -134,7 +225,6 @@ else
         find "$PX4/msg" -maxdepth 2 -name '*.msg' -not -path '*/px4_msgs_old/*' -exec cp {} external/px4_msgs/msg/ \;
         find "$PX4/srv" -maxdepth 2 -name '*.srv' -exec cp {} external/px4_msgs/srv/ \;
     fi
-    msgs_ws=$ROOT
 fi
 if [ -n "$agent" ]; then
     echo "using the XRCE-DDS agent $agent"

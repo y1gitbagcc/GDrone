@@ -28,8 +28,22 @@ You need Ubuntu 24.04 on a 64-bit PC and, for flying, a graphics card. A compute
 | Micro XRCE-DDS Agent | used | built in this folder |
 | `px4_msgs` matching your PX4 | used | built in this folder |
 
-It is safe to run again, for example after `git pull`. To leave your PX4 alone and download a separate one:
-`PX4_DIR=download ./setup.sh`.
+It is safe to run again, for example after `git pull`.
+
+If yours are somewhere else, give the paths. Without them the script searches, asks when it finds nothing, and
+remembers the answer for the next run:
+
+```bash
+./setup.sh --px4 ~/code/PX4-Autopilot --agent ~/px4_ws --msgs ~/px4_ws
+```
+
+| Option | What to give |
+|---|---|
+| `--px4` | your `PX4-Autopilot` folder |
+| `--agent` | the `MicroXRCEAgent` program, or the workspace that contains it |
+| `--msgs` | a ROS 2 workspace with a built `px4_msgs` for that PX4 |
+
+`download` instead of a path leaves yours alone and gets the tested version, e.g. `./setup.sh --px4 download`.
 
 ## Command line
 
