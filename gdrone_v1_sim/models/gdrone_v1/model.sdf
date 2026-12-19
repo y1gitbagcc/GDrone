@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- GDrone V1 (no prop guards, 4 legs). Frame: x forward, y left, z up; origin at the whole-drone centre of mass. -->
+<sdf version='1.9'>
+  <model name='gdrone_v1'>
+    <pose>0 0 0.05628349 0 0 0</pose>
+    <self_collide>false</self_collide>
+    <static>false</static>
+    <link name="base_link">
+      <inertial>
+        <pose>0.0007126969 3.617565e-05 0.003554266 0 0 0</pose>
+        <mass>0.8429244</mass>
+        <inertia>
+        <ixx>0.00117548</ixx>
+        <ixy>9.762204e-07</ixy>
+        <ixz>-1.823807e-05</ixz>
+        <iyy>0.003575731</iyy>
+        <iyz>5.640441e-06</iyz>
+        <izz>0.003735891</izz>
+        </inertia>
+      </inertial>
+      <gravity>true</gravity>
+      <velocity_decay/>
+      <visual name="base_link__karbon_plakalar"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__karbon_plakalar.stl</uri></mesh></geometry><material><ambient>0.05 0.05 0.055 1</ambient><diffuse>0.05 0.05 0.055 1</diffuse><specular>0.30 0.30 0.30 1</specular><pbr><metal><metalness>0.3</metalness><roughness>0.46</roughness></metal></pbr></material></visual>
+      <visual name="base_link__bacaklar_petg"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__bacaklar_petg.stl</uri></mesh></geometry><material><ambient>0.14 0.14 0.15 1</ambient><diffuse>0.14 0.14 0.15 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+      <visual name="base_link__tpu_parcalar"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__tpu_parcalar.stl</uri></mesh></geometry><material><ambient>0.11 0.11 0.12 1</ambient><diffuse>0.11 0.11 0.12 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+      <visual name="base_link__pil"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__pil.stl</uri></mesh></geometry><material><ambient>0.09 0.09 0.1 1</ambient><diffuse>0.09 0.09 0.1 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+      <visual name="base_link__kayis"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__kayis.stl</uri></mesh></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+      <visual name="base_link__ara_ayaklar"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__ara_ayaklar.stl</uri></mesh></geometry><material><ambient>0.5 0.51 0.53 1</ambient><diffuse>0.5 0.51 0.53 1</diffuse><specular>0.55 0.55 0.55 1</specular><pbr><metal><metalness>0.8</metalness><roughness>0.31</roughness></metal></pbr></material></visual>
+      <visual name="base_link__civata_somun"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__civata_somun.stl</uri></mesh></geometry><material><ambient>0.42 0.43 0.45 1</ambient><diffuse>0.42 0.43 0.45 1</diffuse><specular>0.60 0.60 0.60 1</specular><pbr><metal><metalness>0.9</metalness><roughness>0.28</roughness></metal></pbr></material></visual>
+      <visual name="base_link__orangepi"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__orangepi.stl</uri></mesh></geometry><material><ambient>0.12 0.13 0.13 1</ambient><diffuse>0.12 0.13 0.13 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+      <visual name="base_link__ucus_kontrol"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__ucus_kontrol.stl</uri></mesh></geometry><material><ambient>0.12 0.12 0.13 1</ambient><diffuse>0.12 0.12 0.13 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+      <visual name="base_link__bec"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__bec.stl</uri></mesh></geometry><material><ambient>0.13 0.13 0.14 1</ambient><diffuse>0.13 0.13 0.14 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+      <visual name="base_link__mtf02p"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__mtf02p.stl</uri></mesh></geometry><material><ambient>0.08 0.08 0.09 1</ambient><diffuse>0.08 0.08 0.09 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+      <visual name="base_link__anten"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__anten.stl</uri></mesh></geometry><material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.03 0.03 0.03 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+      <visual name="base_link__kablo_kirmizi"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__kablo_kirmizi.stl</uri></mesh></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+      <visual name="base_link__kablo_siyah"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__kablo_siyah.stl</uri></mesh></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+      <visual name="base_link__xt60"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__xt60.stl</uri></mesh></geometry><material><ambient>0.22 0.22 0.23 1</ambient><diffuse>0.22 0.22 0.23 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+      <visual name="base_link__kondansator"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__kondansator.stl</uri></mesh></geometry><material><ambient>0.1 0.1 0.11 1</ambient><diffuse>0.1 0.1 0.11 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+      <visual name="base_link__balans_kablosu"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__balans_kablosu.stl</uri></mesh></geometry><material><ambient>0.25 0.25 0.26 1</ambient><diffuse>0.25 0.25 0.26 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+      <visual name="base_link__telemetri"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__telemetri.stl</uri></mesh></geometry><material><ambient>0.15 0.15 0.16 1</ambient><diffuse>0.15 0.15 0.16 1</diffuse><specular>0.25 0.25 0.25 1</specular><pbr><metal><metalness>0.2</metalness><roughness>0.49</roughness></metal></pbr></material></visual>
+      <visual name="base_link__telemetri_anteni"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/base_link__telemetri_anteni.stl</uri></mesh></geometry><material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.03 0.03 0.03 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+      <visual name="camera_link__govde"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/camera_link__govde.stl</uri></mesh></geometry><material><ambient>0.1 0.1 0.11 1</ambient><diffuse>0.1 0.1 0.11 1</diffuse><specular>0.25 0.25 0.25 1</specular><pbr><metal><metalness>0.2</metalness><roughness>0.49</roughness></metal></pbr></material></visual>
+      <visual name="camera_link__lens_sensor"><pose>-0.004206947 -0.0002135077 -0.05428349 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/camera_link__lens_sensor.stl</uri></mesh></geometry><material><ambient>0.03 0.03 0.04 1</ambient><diffuse>0.03 0.03 0.04 1</diffuse><specular>0.45 0.45 0.45 1</specular><pbr><metal><metalness>0.6</metalness><roughness>0.37</roughness></metal></pbr></material></visual>
+      <collision name="leg_FL_strut"><pose>0.05608505 0.07685549 -0.04128349 0 -0.7856921 -2.234911</pose><geometry><box><size>0.01413798 0.009 0.009</size></box></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction><contact><ode><max_vel>0.1</max_vel><kp>1e6</kp><kd>100</kd></ode></contact></surface></collision>
+      <collision name="foot_FL"><pose>0.06409305 0.08708649 -0.05228349 0 0 0</pose><geometry><box><size>0.016 0.015 0.004</size></box></geometry>
+        <surface><friction><ode><mu>1.2</mu><mu2>1.2</mu2></ode></friction><contact><ode><max_vel>0.1</max_vel><kp>1e6</kp><kd>100</kd></ode></contact></surface></collision>
+      <collision name="leg_FR_strut"><pose>0.05608505 -0.07728251 -0.04128349 0 -0.7856921 2.234911</pose><geometry><box><size>0.01413798 0.009 0.009</size></box></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction><contact><ode><max_vel>0.1</max_vel><kp>1e6</kp><kd>100</kd></ode></contact></surface></collision>
+      <collision name="foot_FR"><pose>0.06409305 -0.08751351 -0.05228349 0 0 0</pose><geometry><box><size>0.016 0.015 0.004</size></box></geometry>
+        <surface><friction><ode><mu>1.2</mu><mu2>1.2</mu2></ode></friction><contact><ode><max_vel>0.1</max_vel><kp>1e6</kp><kd>100</kd></ode></contact></surface></collision>
+      <collision name="leg_RL_strut"><pose>-0.06449895 0.07685549 -0.04128349 0 -0.7856921 -0.9066816</pose><geometry><box><size>0.01413798 0.009 0.009</size></box></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction><contact><ode><max_vel>0.1</max_vel><kp>1e6</kp><kd>100</kd></ode></contact></surface></collision>
+      <collision name="foot_RL"><pose>-0.07250695 0.08708649 -0.05228349 0 0 0</pose><geometry><box><size>0.016 0.015 0.004</size></box></geometry>
+        <surface><friction><ode><mu>1.2</mu><mu2>1.2</mu2></ode></friction><contact><ode><max_vel>0.1</max_vel><kp>1e6</kp><kd>100</kd></ode></contact></surface></collision>
+      <collision name="leg_RR_strut"><pose>-0.06449895 -0.07728251 -0.04128349 0 -0.7856921 0.9066816</pose><geometry><box><size>0.01413798 0.009 0.009</size></box></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction><contact><ode><max_vel>0.1</max_vel><kp>1e6</kp><kd>100</kd></ode></contact></surface></collision>
+      <collision name="foot_RR"><pose>-0.07250695 -0.08751351 -0.05228349 0 0 0</pose><geometry><box><size>0.016 0.015 0.004</size></box></geometry>
+        <surface><friction><ode><mu>1.2</mu><mu2>1.2</mu2></ode></friction><contact><ode><max_vel>0.1</max_vel><kp>1e6</kp><kd>100</kd></ode></contact></surface></collision>
+      <collision name="body"><pose>-0.009206947 -0.0002135077 0.0007165061 0 0 0</pose><geometry><box><size>0.20 0.19 0.075</size></box></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction><contact><ode><max_vel>0.1</max_vel><kp>1e6</kp><kd>100</kd></ode></contact></surface></collision>
+      <collision name="camera"><pose>0.09716441 -0.0001791516 0.01742997 0 0 0</pose><geometry><box><size>0.032 0.09 0.028</size></box></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction><contact><ode><max_vel>0.1</max_vel><kp>1e6</kp><kd>100</kd></ode></contact></surface></collision>
+
+      <sensor name="air_pressure_sensor" type="air_pressure">
+        <gz_frame_id>base_link</gz_frame_id><always_on>1</always_on><update_rate>50</update_rate>
+        <pose>-0.004233553 -0.0004968709 -0.01809412 0 0 0</pose>
+        <air_pressure><pressure><noise type="gaussian"><mean>0.0</mean><stddev>3</stddev></noise></pressure></air_pressure>
+      </sensor>
+      <sensor name="magnetometer_sensor" type="magnetometer">
+        <gz_frame_id>base_link</gz_frame_id><always_on>1</always_on><update_rate>100</update_rate>
+        <pose>-0.004233553 -0.0004968709 -0.02309412 0 0 0</pose>
+        <magnetometer><x><noise type="gaussian"><mean>0.0</mean><stddev>3e-7</stddev></noise></x><y><noise type="gaussian"><mean>0.0</mean><stddev>3e-7</stddev></noise></y><z><noise type="gaussian"><mean>0.0</mean><stddev>3e-7</stddev></noise></z></magnetometer>
+      </sensor>
+      <sensor name="imu_sensor" type="imu">
+        <gz_frame_id>base_link</gz_frame_id><always_on>1</always_on><update_rate>250</update_rate>
+        <pose>-0.004233553 -0.0004968709 -0.02309412 0 0 0</pose>
+        <imu>
+          <angular_velocity><x><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></x><y><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></y><z><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></z></angular_velocity>
+          <linear_acceleration><x><noise type="gaussian"><mean>0.0</mean><stddev>0.00637</stddev></noise></x><y><noise type="gaussian"><mean>0.0</mean><stddev>0.00637</stddev></noise></y><z><noise type="gaussian"><mean>0.0</mean><stddev>0.00686</stddev></noise></z></linear_acceleration>
+        </imu>
+      </sensor>
+      <sensor name="orbbec_rgb" type="camera">
+        <gz_frame_id>camera_link</gz_frame_id><topic>camera/color/image_raw</topic>
+        <pose>0.1111644 -0.0001791516 0.01742997 0 0 0</pose>
+        <camera><horizontal_fov>1.501</horizontal_fov><image><width>1280</width><height>720</height><format>R8G8B8</format></image><clip><near>0.1</near><far>50</far></clip></camera>
+        <always_on>1</always_on><update_rate>30</update_rate>
+      </sensor>
+      <sensor name="orbbec_depth" type="depth_camera">
+        <gz_frame_id>camera_link</gz_frame_id><topic>camera/depth/image_raw</topic>
+        <pose>0.1111644 -0.0001791516 0.01742997 0 0 0</pose>
+        <camera><horizontal_fov>1.588</horizontal_fov><image><width>640</width><height>400</height><format>R_FLOAT32</format></image><clip><near>0.15</near><far>10.0</far></clip>
+          <noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></camera>
+        <always_on>1</always_on><update_rate>30</update_rate>
+      </sensor>
+      <sensor name="orbbec_left_ir" type="camera">
+        <gz_frame_id>camera_link</gz_frame_id><topic>camera/left_ir/image_raw</topic>
+        <pose>0.1111644 0.02482085 0.01742997 0 0 0</pose>
+        <camera><horizontal_fov>1.588</horizontal_fov><image><width>640</width><height>400</height><format>L8</format></image><clip><near>0.15</near><far>10.0</far></clip>
+          <noise type="gaussian"><mean>0.0</mean><stddev>0.01</stddev></noise></camera>
+        <always_on>1</always_on><update_rate>30</update_rate>
+      </sensor>
+      <sensor name="orbbec_right_ir" type="camera">
+        <gz_frame_id>camera_link</gz_frame_id><topic>camera/right_ir/image_raw</topic>
+        <pose>0.1111644 -0.02517915 0.01742997 0 0 0</pose>
+        <camera><horizontal_fov>1.588</horizontal_fov><image><width>640</width><height>400</height><format>L8</format></image><clip><near>0.15</near><far>10.0</far></clip>
+          <noise type="gaussian"><mean>0.0</mean><stddev>0.01</stddev></noise></camera>
+        <always_on>1</always_on><update_rate>30</update_rate>
+      </sensor>
+    </link>
+    <link name="rotor_0">
+      <gravity>true</gravity><self_collide>false</self_collide><velocity_decay/>
+      <pose>0.06579305 -0.08971351 -0.01428349 0 0 0</pose>
+      <inertial><pose>-1.017126e-07 -2.732671e-08 -0.006696746 0 0 0</pose><mass>0.0357</mass><inertia>
+        <ixx>4.704992e-06</ixx>
+        <ixy>-3.37264e-11</ixy>
+        <ixz>2.616773e-11</ixz>
+        <iyy>4.705079e-06</iyy>
+        <iyz>8.140098e-12</iyz>
+        <izz>6.215064e-06</izz>
+      </inertia></inertial>
+      <visual name="rotor_FR__motor"><pose>-0.07 0.0895 -0.04 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/rotor_FR__motor.stl</uri></mesh></geometry><material><ambient>0.11 0.11 0.12 1</ambient><diffuse>0.11 0.11 0.12 1</diffuse><specular>0.50 0.50 0.50 1</specular><pbr><metal><metalness>0.7</metalness><roughness>0.34</roughness></metal></pbr></material></visual>
+      <visual name="rotor_FR__pervane"><pose>-0.07 0.0895 -0.04 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/rotor_FR__pervane.stl</uri></mesh></geometry><material><ambient>0.55 0.56 0.58 1</ambient><diffuse>0.55 0.56 0.58 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+    </link>
+    <joint name="rotor_0_joint" type="revolute">
+      <parent>base_link</parent><child>rotor_0</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>-1e+16</lower><upper>1e+16</upper></limit><dynamics><spring_reference>0</spring_reference><spring_stiffness>0</spring_stiffness></dynamics></axis>
+    </joint>
+    <link name="rotor_1">
+      <gravity>true</gravity><self_collide>false</self_collide><velocity_decay/>
+      <pose>-0.07420695 0.08928649 -0.01428349 0 0 0</pose>
+      <inertial><pose>-1.017126e-07 -2.732671e-08 -0.006696746 0 0 0</pose><mass>0.0357</mass><inertia>
+        <ixx>4.704992e-06</ixx>
+        <ixy>-3.37264e-11</ixy>
+        <ixz>2.616773e-11</ixz>
+        <iyy>4.705079e-06</iyy>
+        <iyz>8.140098e-12</iyz>
+        <izz>6.215064e-06</izz>
+      </inertia></inertial>
+      <visual name="rotor_RL__motor"><pose>0.07 -0.0895 -0.04 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/rotor_RL__motor.stl</uri></mesh></geometry><material><ambient>0.11 0.11 0.12 1</ambient><diffuse>0.11 0.11 0.12 1</diffuse><specular>0.50 0.50 0.50 1</specular><pbr><metal><metalness>0.7</metalness><roughness>0.34</roughness></metal></pbr></material></visual>
+      <visual name="rotor_RL__pervane"><pose>0.07 -0.0895 -0.04 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/rotor_RL__pervane.stl</uri></mesh></geometry><material><ambient>0.1 0.1 0.11 1</ambient><diffuse>0.1 0.1 0.11 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+    </link>
+    <joint name="rotor_1_joint" type="revolute">
+      <parent>base_link</parent><child>rotor_1</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>-1e+16</lower><upper>1e+16</upper></limit><dynamics><spring_reference>0</spring_reference><spring_stiffness>0</spring_stiffness></dynamics></axis>
+    </joint>
+    <link name="rotor_2">
+      <gravity>true</gravity><self_collide>false</self_collide><velocity_decay/>
+      <pose>0.06579305 0.08928649 -0.01428349 0 0 0</pose>
+      <inertial><pose>-1.017126e-07 -2.732671e-08 -0.006696746 0 0 0</pose><mass>0.0357</mass><inertia>
+        <ixx>4.704992e-06</ixx>
+        <ixy>-3.37264e-11</ixy>
+        <ixz>2.616773e-11</ixz>
+        <iyy>4.705079e-06</iyy>
+        <iyz>8.140098e-12</iyz>
+        <izz>6.215064e-06</izz>
+      </inertia></inertial>
+      <visual name="rotor_FL__motor"><pose>-0.07 -0.0895 -0.04 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/rotor_FL__motor.stl</uri></mesh></geometry><material><ambient>0.11 0.11 0.12 1</ambient><diffuse>0.11 0.11 0.12 1</diffuse><specular>0.50 0.50 0.50 1</specular><pbr><metal><metalness>0.7</metalness><roughness>0.34</roughness></metal></pbr></material></visual>
+      <visual name="rotor_FL__pervane"><pose>-0.07 -0.0895 -0.04 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/rotor_FL__pervane.stl</uri></mesh></geometry><material><ambient>0.55 0.56 0.58 1</ambient><diffuse>0.55 0.56 0.58 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+    </link>
+    <joint name="rotor_2_joint" type="revolute">
+      <parent>base_link</parent><child>rotor_2</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>-1e+16</lower><upper>1e+16</upper></limit><dynamics><spring_reference>0</spring_reference><spring_stiffness>0</spring_stiffness></dynamics></axis>
+    </joint>
+    <link name="rotor_3">
+      <gravity>true</gravity><self_collide>false</self_collide><velocity_decay/>
+      <pose>-0.07420695 -0.08971351 -0.01428349 0 0 0</pose>
+      <inertial><pose>-1.017126e-07 -2.732671e-08 -0.006696746 0 0 0</pose><mass>0.0357</mass><inertia>
+        <ixx>4.704992e-06</ixx>
+        <ixy>-3.37264e-11</ixy>
+        <ixz>2.616773e-11</ixz>
+        <iyy>4.705079e-06</iyy>
+        <iyz>8.140098e-12</iyz>
+        <izz>6.215064e-06</izz>
+      </inertia></inertial>
+      <visual name="rotor_RR__motor"><pose>0.07 0.0895 -0.04 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/rotor_RR__motor.stl</uri></mesh></geometry><material><ambient>0.11 0.11 0.12 1</ambient><diffuse>0.11 0.11 0.12 1</diffuse><specular>0.50 0.50 0.50 1</specular><pbr><metal><metalness>0.7</metalness><roughness>0.34</roughness></metal></pbr></material></visual>
+      <visual name="rotor_RR__pervane"><pose>0.07 0.0895 -0.04 0 0 0</pose><geometry><mesh><uri>model://gdrone_v1/meshes/rotor_RR__pervane.stl</uri></mesh></geometry><material><ambient>0.1 0.1 0.11 1</ambient><diffuse>0.1 0.1 0.11 1</diffuse><specular>0.15 0.15 0.15 1</specular><pbr><metal><metalness>0.0</metalness><roughness>0.55</roughness></metal></pbr></material></visual>
+    </link>
+    <joint name="rotor_3_joint" type="revolute">
+      <parent>base_link</parent><child>rotor_3</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>-1e+16</lower><upper>1e+16</upper></limit><dynamics><spring_reference>0</spring_reference><spring_stiffness>0</spring_stiffness></dynamics></axis>
+    </joint>
+    <!-- MTF-02P: downward optical flow + laser range (same model and sensor names as PX4 x500_flow) -->
+    <include merge='true'><uri>model://optical_flow</uri><pose relative_to="base_link">-0.00472145 0.000824809 -0.04087669 0 0 0</pose></include>
+    <joint name="optical_flow_joint" type="fixed"><parent>base_link</parent><child>flow_link</child><pose relative_to="base_link">-0.00472145 0.000824809 -0.04087669 0 1.5707 0</pose></joint>
+    <joint name="lidar_sensor_joint" type="fixed"><parent>base_link</parent><child>lidar_sensor_link</child></joint>
+    <link name="lidar_sensor_link">
+      <pose relative_to="base_link">-0.00472145 0.000824809 -0.04087669 0 1.57 0</pose>
+      <inertial><mass>0.001</mass><inertia><ixx>0.00001</ixx><iyy>0.00001</iyy><izz>0.00001</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+      <sensor name='lidar' type='gpu_lidar'>
+        <gz_frame_id>lidar_sensor_link</gz_frame_id><pose>0 0 0 3.14 0 0</pose><update_rate>50</update_rate>
+        <ray><scan><horizontal><samples>1</samples><resolution>1</resolution><min_angle>0</min_angle><max_angle>0</max_angle></horizontal>
+          <vertical><samples>1</samples><resolution>1</resolution><min_angle>0</min_angle><max_angle>0</max_angle></vertical></scan>
+          <range><min>0.02</min><max>8.0</max><resolution>0.01</resolution></range></ray>
+        <always_on>1</always_on><visualize>false</visualize>
+      </sensor>
+    </link>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_0_joint</jointName><linkName>rotor_0</linkName><turningDirection>ccw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp><timeConstantDown>0.025</timeConstantDown><maxRotVelocity>1000.0</maxRotVelocity>
+      <motorConstant>1.41845e-05</motorConstant><momentConstant>0.013</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic><motorNumber>0</motorNumber>
+      <rotorDragCoefficient>4.0e-05</rotorDragCoefficient><rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim><motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_1_joint</jointName><linkName>rotor_1</linkName><turningDirection>ccw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp><timeConstantDown>0.025</timeConstantDown><maxRotVelocity>1000.0</maxRotVelocity>
+      <motorConstant>1.41845e-05</motorConstant><momentConstant>0.013</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic><motorNumber>1</motorNumber>
+      <rotorDragCoefficient>4.0e-05</rotorDragCoefficient><rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim><motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_2_joint</jointName><linkName>rotor_2</linkName><turningDirection>cw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp><timeConstantDown>0.025</timeConstantDown><maxRotVelocity>1000.0</maxRotVelocity>
+      <motorConstant>1.41845e-05</motorConstant><momentConstant>0.013</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic><motorNumber>2</motorNumber>
+      <rotorDragCoefficient>4.0e-05</rotorDragCoefficient><rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim><motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_3_joint</jointName><linkName>rotor_3</linkName><turningDirection>cw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp><timeConstantDown>0.025</timeConstantDown><maxRotVelocity>1000.0</maxRotVelocity>
+      <motorConstant>1.41845e-05</motorConstant><momentConstant>0.013</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic><motorNumber>3</motorNumber>
+      <rotorDragCoefficient>4.0e-05</rotorDragCoefficient><rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim><motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="MotorFailurePlugin" name="gz::sim::systems::MotorFailureSystem"></plugin>
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>odom</odom_frame><robot_base_frame>base_link</robot_base_frame><dimensions>3</dimensions><odom_publish_frequency>50</odom_publish_frequency>
+    </plugin>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher"/>
+  </model>
+</sdf>

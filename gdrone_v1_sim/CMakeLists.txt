@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.8)
+project(gdrone_v1_sim)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY assets urdf meshes launch rviz models px4 scripts worlds DESTINATION share/${PROJECT_NAME})
+install(FILES model_params.json README.md DESTINATION share/${PROJECT_NAME})
+ament_package()

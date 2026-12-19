@@ -1,153 +1,94 @@
-# GDrone — GPS-Denied Indoor Autonomous Quadrotor Simulation
+<p align="center"><img src="gdrone_v1_sim/assets/logo.png" width="120" alt="GDrone logo"></p>
 
-High-speed indoor autonomous quadrotor simulation package for **Gazebo Harmonic**, **PX4 SITL**, and **ROS 2 Jazzy**, built directly from the custom **GDrone** CAD assembly with **Orbbec Gemini 2** (Depth + Stereo IR + RGB + IMU) and **MTF-01 / MTF-02P** (Optical Flow + Single-Point LiDAR) sensors.
+# GDrone V1 — GPS-free indoor drone simulation
 
-## Preview
+One command starts a chosen indoor world, the GDrone V1 quadrotor, PX4 SITL and the ROS 2 bridges.
+Gazebo Harmonic · PX4 · ROS 2 Jazzy · XRCE-DDS. No GPS: PX4 holds position with optical flow and a downward lidar.
 
-| GDrone — 3K Carbon Frame & Avionics | Orbbec Gemini 2 Live 2×2 Streams (`indoor_maze`) |
-| :---: | :---: |
-| ![GDrone Overview](docs/gdrone_overview.png) | ![Gemini 2 RGB Depth Stereo IR Streams](docs/gemini2_maze_streams.png) |
+## Quick start (Linux + Docker)
 
-| Indoor Hangar & Obstacle Course (`indoor_corridor`, 50×24 m) | Multi-Path Angular & Circular Maze (`indoor_maze`, 48×48 m) |
-| :---: | :---: |
-| ![Indoor Corridor World](docs/world_corridor.png) | ![Indoor Maze World](docs/world_maze.png) |
-
----
-
-## Hardware Platform Modeled
-
-| Subsystem | Specification |
-| :--- | :--- |
-| **Frame** | Custom 3K carbon fiber plates (`4 mm` main, `2 mm` mid/top) + 4× outer prop guards |
-| **Dimensions (X × Y × Z)** | **`346.2 mm × 390.2 mm × 86.0 mm`** (`0.346 × 0.390 × 0.086 m`, prop guards & battery included) |
-| **Motor Layout (X × Y / Diag)** | `171.0 mm × 215.0 mm` (`±85.5 mm`, `±107.5 mm`) — **`274.7 mm`** diagonal wheelbase |
-| **Propulsion** | `4× P2505 1850KV` motors + `T6143-3` 3-blade props (`FR/RL CCW`, `FL/RR CW`) |
-| **Battery** | `4S1P 21700` flat pack (`~1.08 kg` AUW, `~3.4:1` TWR, hover thrust `~0.46`) |
-| **Flight Controller** | `Stack743` (H743 FC + 4-in-1 ESC, PX4 Quad-X) |
-| **Companion Computer** | `Orange Pi Zero 3W` (Allwinner A733, 3 TOPS VIP9000 NPU — HIL ready over ROS 2) |
-| **Front Vision** | **Orbbec Gemini 2** (Datasheet v1.0 specs & exact optical centers) |
-| **Downward Odometry** | **MTF-01 / MTF-02P** (50 Hz Optical Flow + 50 Hz Single-Point LiDAR) |
-
----
-
-## Simulated Sensors & ROS 2 Topics
-
-All Gazebo ↔ ROS 2 and PX4 ↔ ROS 2 bridges run natively in **C++** (`ros_gz_bridge`, `MicroXRCEAgent`, PX4 `gz_bridge`, `libOpticalFlowSystem.so`).
-
-### 1. Orbbec Gemini 2 (Datasheet v1.0)
-Mounted at `(+118.3 mm, 0, +73.3 mm)` relative to `base_link` (FLU):
-
-| Stream | ROS 2 Topic | Type | Specs | Optical Offset (FLU) |
-| :--- | :--- | :--- | :--- | :--- |
-| **Depth** | `/GDrone/cam/depth/image_raw` | `sensor_msgs/msg/Image` | `640×400 @ 30 Hz`, `32FC1` (m), `H 91° × V 66°`, `0.15–10 m` | `y = +25.0 mm` (Left IR aligned) |
-| **Left Stereo IR** | `/GDrone/cam/left_ir/image_raw` | `sensor_msgs/msg/Image` | `640×400 @ 30 Hz`, `mono8`, `H 91° × V 66°` | `y = +25.0 mm` |
-| **Right Stereo IR** | `/GDrone/cam/right_ir/image_raw` | `sensor_msgs/msg/Image` | `640×400 @ 30 Hz`, `mono8`, `H 91° × V 66°` | `y = -25.0 mm` (**50.0 mm baseline**) |
-| **RGB** | `/GDrone/cam/color/image_raw` | `sensor_msgs/msg/Image` | `640×360 @ 30 Hz` (16:9), `rgb8`, `H 86° × V 55°` | `y = -14.0 mm` |
-| **Camera IMU** | `/GDrone/cam/imu` | `sensor_msgs/msg/Imu` | 6-DoF @ `200 Hz` | Housing center |
-
-Each image stream also publishes its matching `camera_info` topic (`/GDrone/cam/*/camera_info`).
-
-### 2. MTF-01 / MTF-02P (GPS-Denied PX4 EKF2)
-Mounted underneath `base_link` at `(0, 0, +11.5 mm)` facing downward:
-- **GPS is disabled** (`SYS_HAS_GPS=0`, `EKF2_GPS_CTRL=0`) in airframe `4029_gz_gdrone`.
-- **Single-point LiDAR** (`0.02–8.0 m @ 50 Hz`) + **Optical Flow** (`50 Hz`) are fused by PX4 EKF2 (`xy_valid=True`, `v_xy_valid=True`, `dist_bottom_valid=True`).
-- Subscribe in ROS 2 (use **`BEST_EFFORT` / `SensorDataQoS`**):
-  - `/fmu/out/vehicle_local_position_v1` (`dist_bottom`, `vx, vy, vz`, `x, y, z`, `heading`)
-  - `/fmu/out/vehicle_odometry` (position, velocity, quaternion, angular velocity)
-  - `/fmu/in/trajectory_setpoint` (Offboard velocity/position commands in NED)
-
-### 3. ROS 2 TF Tree (`/tf_static` & `/tf`)
-Launched automatically by `./launch_sim_hil.sh` via `nodes/gdrone_tf_broadcaster.py`:
-- **Dynamic (`/tf`):** `odom → base_link` (PX4 `/fmu/out/vehicle_odometry` converted from NED/FRD to ROS 2 ENU/FLU)
-- **Static (`/tf_static`):**
-  - `base_link → gemini2_link (+0.1183, 0, +0.0733)` → `gemini2_depth_optical_frame`, `gemini2_left_ir_optical_frame`, `gemini2_right_ir_optical_frame`, `gemini2_color_optical_frame`, `gemini2_imu_frame`
-  - `base_link → lidar_sensor_link (-0.0045, +0.0043, +0.0115, downward)` & `flow_link (+0.0023, +0.0043, +0.0131)`
-
----
-
-## Included Indoor Worlds
-
-1. **`indoor_corridor` (Default — 50 m × 24 m × 5 m):**
-   - High-contrast tiled floor for optical flow & stereo IR tracking
-   - Zone 1: High-speed slalom pillars
-   - Zone 2: Dual-gate partition wall + overhead beam (`2.7 m` height for 3D under/over flight)
-   - Zone 3: Warehouse racks, angled crates, and end obstacles
-2. **`indoor_maze` (48 m × 48 m × 4.5 m):**
-   - Multi-path indoor maze with **no single path** (3 main routes + cross-connections)
-   - Center 4-way **circular roundabout** (`R = 2.8 m` inner island, `R = 8.0 m` curved outer ring)
-   - Sharp **90° angular corridors** (North) + sweeping **circular S-bends** (South) + chicanes (East)
-   - Internal pillars, low crates, and overhead beams
-
----
-
-## Requirements
-
-- **Ubuntu 24.04**
-- **ROS 2 Jazzy** with `ros_gz_bridge` and `px4_msgs`
-- **Gazebo Harmonic** (`gz sim 8.x`)
-- **PX4-Autopilot** built for SITL (`make px4_sitl_default`) at `~/PX4-Autopilot` (override with `PX4_DIR`)
-- **MicroXRCEAgent** in `PATH` (override with `UXRCE_BIN`)
-
----
-
-## Quick Start
-
-### 1. Launch Gazebo + PX4 SITL + ROS 2 Bridge
 ```bash
-chmod +x launch_sim_hil.sh launch_gdrone_gz.sh nodes/*.py
-
-# Launch 50m x 24m indoor hangar/corridor (default):
-./launch_sim_hil.sh
-
-# Launch 48m x 48m multi-path angular + circular maze:
-WORLD=indoor_maze ./launch_sim_hil.sh
-
-# Headless mode (no Gazebo GUI):
-HEADLESS=1 WORLD=indoor_maze ./launch_sim_hil.sh
+git clone https://github.com/y1gitbagcc/GDrone.git
+cd GDrone
+./run.sh
 ```
 
-*(Runs on default `ROS_DOMAIN_ID=0`, same domain as PX4. Override `ROS_DOMAIN_ID` if needed.)*
+The first run builds the image (20–40 minutes, about 12 GB of free disk). Then the launcher window opens:
+choose the world and camera modes, press **Start**, press **Stop** to close everything.
 
-### 2. View Live Gemini 2 Streams (2×2: RGB, Depth, Left IR, Right IR)
+You need:
+
+- Linux with a desktop (X11 or XWayland) and Docker (`sudo apt install docker.io`, then
+  `sudo usermod -aG docker $USER` and log in again).
+- Graphics: Intel/AMD work out of the box. NVIDIA needs the
+  [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
+  `GDRONE_GPU=nvidia|dri|software` overrides the choice.
+
+## Command line
+
 ```bash
-source /opt/ros/jazzy/setup.bash
-python3 nodes/view_gemini2.py
+./run.sh --list                                        # worlds and camera modes
+./run.sh --world indoor_maze                           # start without the window
+./run.sh --depth-mode binned --depth 640x400@60 --color 1920x1080@30
+./run.sh --headless                                    # no Gazebo window (also works on a server)
+./run.sh shell                                         # second terminal: a shell inside the running simulation
+./run.sh build                                         # rebuild after git pull
 ```
 
-### 3. Companion Computer HIL (e.g., Orange Pi Zero 3W)
-Run the simulation on your PC, then run your ROS 2 / NPU node on the companion board on the same subnet (default `ROS_DOMAIN_ID=0`):
+| Option | Values | Default |
+|---|---|---|
+| `--world` | `indoor_corridor`, `indoor_maze`, `gdrone_textured`, and PX4's worlds | `indoor_corridor` |
+| `--depth-mode` | `dense`, `sparse`, `binned` | `dense` |
+| `--depth` | 1280x800, 640x400, 320x200 at 5–30 fps (`binned`: up to 640x400 at 60) | `640x400@30` |
+| `--color` | 1920x1080, 1280x720, 640x480, 640x360 at 5–60 fps | `1280x720@30` |
+| `--headless` | no Gazebo window | off |
+
+Flying needs a textured floor, so use `indoor_corridor`, `indoor_maze` or `gdrone_textured`.
+
+## Topics
+
+| Topic | Content |
+|---|---|
+| `/camera/color/image_raw`, `/camera/depth/image_raw` | Orbbec Gemini 2 (simulated) color and depth (`32FC1`, metres) |
+| `/camera/left_ir/image_raw`, `/camera/right_ir/image_raw` | infrared pair |
+| `/camera/depth/image_raw/points` | point cloud |
+| `/mtf/range_scan`, `/imu/data` | downward lidar, IMU |
+| `/fmu/in/*`, `/fmu/out/*` | PX4 through XRCE-DDS (`px4_msgs`) |
+| `/tf` | `map → odom → base_link` and the drone's frames |
+
+The container uses the host network, so these are also visible to ROS 2 on your computer (same `ROS_DOMAIN_ID`).
+MAVLink is on UDP 14550, where QGroundControl finds it.
+
+## Test flight
+
+With the simulation running:
+
 ```bash
-source /opt/ros/jazzy/setup.bash
-ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET python3 nodes/orangepi_hil_node.py
+./run.sh shell
+python3 ~/drone_ws/src/gdrone_v1_sim/scripts/sitl_offboard_test.py 1.2 30   # climb to 1.2 m, hover 30 s, land
 ```
 
-### 4. Included Demo Nodes (`nodes/`)
-- `gdrone_tf_broadcaster.py` — Static sensor TF tree (`/tf_static`) + dynamic `odom → base_link` (`/tf`)
-- `view_gemini2.py` — Live 2×2 viewer for RGB, Depth, Left IR, and Right IR
-- `takeoff_10m.py` — GPS-denied Offboard Attitude+Thrust climb demo
-- `indoor_avoid_demo.py` — Basic depth-sector obstacle avoidance demo (PX4 Offboard velocity)
-- `orangepi_hil_node.py` — Companion computer HIL skeleton with VIPLite (`libNBGlinker.so`) probe
+## Without Docker
 
----
+Ubuntu 24.04 with ROS 2 Jazzy, Gazebo Harmonic, [PX4](https://github.com/PX4/PX4-Autopilot) and a workspace
+(default `~/uav_ws`, override with `PX4_MSGS_WS`) holding `px4_msgs` and the Micro XRCE-DDS Agent. The exact versions
+are at the top of [docker/Dockerfile](docker/Dockerfile).
 
-## Project Structure
-
-```text
-GDrone/
-├── config/
-│   └── ros_gz_bridge.yaml          # Gazebo <-> ROS 2 bridge (Gemini 2 + clock)
-├── models/
-│   └── gdrone/
-│       ├── model.config
-│       ├── model.sdf               # Multi-material GDrone SDF + Gemini 2 + MTF-01
-│       ├── materials/textures/     # 3K carbon fiber & optical-flow floor textures
-│       └── meshes/                 # Separate material STL/OBJ meshes & centered props
-├── nodes/                          # Viewer, HIL skeleton, and Offboard demo scripts
-├── px4_airframe/
-│   └── 4029_gz_gdrone              # GPS-denied PX4 SITL airframe (OF + LiDAR)
-├── worlds/
-│   ├── indoor_corridor.sdf         # 50m x 24m indoor hangar & obstacle course
-│   └── indoor_maze.sdf             # 48m x 48m multi-path angular + circular maze
-├── launch_gdrone_gz.sh             # Standalone Gazebo launcher (no PX4)
-└── launch_sim_hil.sh               # Full PX4 SITL + Gazebo + ROS 2 bridge launcher
+```bash
+mkdir -p ~/drone_ws/src && cp -r gdrone_v1_sim ~/drone_ws/src/
+~/drone_ws/src/gdrone_v1_sim/px4/install_to_px4.sh ~/PX4-Autopilot
+cd ~/drone_ws && source /opt/ros/jazzy/setup.bash && colcon build
+src/gdrone_v1_sim/scripts/GDrone_gui.py
 ```
+
+## What to expect
+
+- Camera images and depth are rendered from Gazebo geometry; no stereo matching is simulated, and the three
+  depth modes give the same image.
+- Motor thrust comes from a manufacturer table, not from bench measurements.
+- Heavy camera modes make the simulation run slower than real time.
+- Tested on Ubuntu 24.04. Windows and macOS are not tested.
+
+The previous GDrone simulation (P2505 build) is kept, unchanged, in [legacy/](legacy/).
+
+License: [MIT](LICENSE).
