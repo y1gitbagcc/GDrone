@@ -49,6 +49,25 @@ sleep 2
 if pgrep -af 'bin/px4|gz sim|parameter_bridge'; then echo "processes left behind"; exit 1; fi
 collect
 
-echo "== 5. the window"
+echo "== 5. a world of your own"
+own=$(mktemp -d)/my_room.sdf
+sed -e 's/<world name="[^"]*">/<world name="my_room">\n    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"\/>/' \
+    "$WS/gdrone_v1_sim/worlds/gdrone_textured.sdf" > "$own"
+python3 -u $S/GDrone.py --headless --world "$own" --depth 320x200@10 --color 640x360@10 > /tmp/gdrone.out 2>&1 &
+SIM=$!
+for _ in $(seq 150); do
+    grep -q '^READY' /tmp/gdrone.out && break
+    kill -0 $SIM 2>/dev/null || break
+    sleep 2
+done
+cat /tmp/gdrone.out
+grep -q '^READY' /tmp/gdrone.out
+grep -q 'PX4 connected' /tmp/gdrone.out
+if grep -q WARNING /tmp/gdrone.out; then exit 1; fi
+kill -TERM $SIM
+wait $SIM
+sleep 2
+
+echo "== 6. the window"
 GDRONE_SCRIPTS=$S python3 "$HERE/check_gui.py" "$OUT"
 echo "ALL CHECKS PASSED"

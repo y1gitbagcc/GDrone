@@ -1,34 +1,59 @@
-<p align="center"><img src="gdrone_v1_sim/assets/logo.png" width="120" alt="GDrone logo"></p>
+<p align="center"><img src="gdrone_v1_sim/assets/logo.png" width="112" alt="GDrone logo"></p>
 
-# GDrone V1 — GPS-free indoor drone simulation
+<h1 align="center">GDrone V1</h1>
 
-One command starts a chosen indoor world, the GDrone V1 quadrotor, PX4 SITL and the ROS 2 bridges.
-Gazebo Harmonic · PX4 · ROS 2 Jazzy · XRCE-DDS. No GPS: PX4 holds position with optical flow and a downward lidar.
+<p align="center">An indoor quadrotor that flies without GPS, simulated with PX4, Gazebo and ROS 2.<br>
+Ubuntu 24.04 · ROS 2 Jazzy · Gazebo Harmonic · PX4 SITL · XRCE-DDS</p>
 
-## Quick start (Ubuntu 24.04)
+<p align="center"><img src="docs/drone.png" width="672" alt="GDrone V1 flying in the simulation"></p>
+
+One command starts an indoor world, the drone, PX4 and the ROS 2 bridges. There is no GPS: PX4 holds its position with
+optical flow and a downward lidar, and everything the drone sees is published on ROS 2 topics.
+
+**Contents:** [The drone](#the-drone) · [Quick start](#quick-start) · [The window](#the-window) ·
+[Command line](#command-line) · [Worlds](#worlds) · [Your own world](#your-own-world) · [Topics](#topics) ·
+[Test flight](#test-flight) · [Limits](#limits)
+
+## The drone
+
+| Part | Component |
+|---|---|
+| Depth camera | **Orbbec Gemini 2**: color, depth, left and right infrared |
+| Companion computer | **Orange Pi Zero 3W** |
+| Flight controller and ESC | MicoAir743 with a 70 A 4-in-1 ESC (PX4) |
+| Optical flow and lidar | MicoAir MTF-02P, facing down |
+| Motors | 4 × EMAX ECO II 2306, 2400 KV |
+| Propellers | HQProp 5×4.3×3 (5 inch, three blades) |
+| Battery | Gens ace LiPo 4S 5000 mAh 60C |
+| 5 V supply | Pololu D24V50F5 (5 V, 5 A) |
+| Telemetry | 2.4 GHz module |
+| Frame | 4 mm carbon main plate with tapered arms, two 2 mm carbon plates, PETG legs and camera bridge, TPU camera mount |
+| Take-off weight | about 986 g (from CAD and data sheets, not weighed) |
+
+The simulation models the camera, optical flow, lidar, IMU, barometer and magnetometer. Parts such as the computer and
+the battery are there as shape and weight.
+
+## Quick start
 
 ```bash
 git clone https://github.com/y1gitbagcc/GDrone.git
 cd GDrone
-./setup.sh      # once: 20-40 minutes, asks for your sudo password
-./run.sh        # opens the launcher window
+./setup.sh      # once
+./run.sh        # opens the window
 ```
 
-In the window choose the world and camera modes, press **Start**, press **Stop** to close everything.
-
-You need Ubuntu 24.04 on a 64-bit PC and, for flying, a graphics card. A computer with nothing installed needs about
-10 GB of free disk.
+You need Ubuntu 24.04 on a 64-bit PC and, for flying, a graphics card.
 
 `setup.sh` uses what you already have and only gets what is missing:
 
 | Piece | If you have it | If not |
 |---|---|---|
 | ROS 2 Jazzy, Gazebo Harmonic, build tools | used as they are | installed with `apt` (asks for your sudo password) |
-| PX4 in `~/PX4-Autopilot` (or `PX4_DIR`) | the GDrone airframe, model and worlds are added and SITL is rebuilt; its version is not changed | the tested version is downloaded into `external/` |
+| PX4 in `~/PX4-Autopilot` | the GDrone airframe, model and worlds are added and SITL is rebuilt; its version is not changed | the tested version is downloaded into `external/` |
 | Micro XRCE-DDS Agent | used | built in this folder |
 | `px4_msgs` matching your PX4 | used | built in this folder |
 
-It is safe to run again, for example after `git pull`.
+A computer with none of these needs about 10 GB of free disk, and the first installation takes a while.
 
 If yours are somewhere else, give the paths. Without them the script searches, asks when it finds nothing, and
 remembers the answer for the next run:
@@ -43,7 +68,45 @@ remembers the answer for the next run:
 | `--agent` | the `MicroXRCEAgent` program, or the workspace that contains it |
 | `--msgs` | a ROS 2 workspace with a built `px4_msgs` for that PX4 |
 
-`download` instead of a path leaves yours alone and gets the tested version, e.g. `./setup.sh --px4 download`.
+Write `download` instead of a path to leave yours alone and get the tested version, for example
+`./setup.sh --px4 download`. It is safe to run `setup.sh` again, for example after `git pull`.
+
+## The window
+
+<p align="center"><img src="docs/window.png" width="480" alt="GDrone launcher window"></p>
+
+Choose the settings and press **Start**. **Stop** closes everything that was started. The line under the buttons shows
+`Starting`, `Ready`, `Stopped`, or why it failed.
+
+| Setting | Choices | Default |
+|---|---|---|
+| World | the [included worlds](#worlds), PX4's worlds, or [your own file](#your-own-world) with **Browse...** | `indoor_corridor` |
+| Depth mode | `dense`, `sparse`, `binned` | `dense` |
+| Depth resolution and FPS | see [Depth modes](#depth-modes) | 640×400 at 30 |
+| Color resolution and FPS | see [Color modes](#color-modes) | 1280×720 at 30 |
+| Show Gazebo window | on, off | on |
+
+### Depth modes
+
+These are the working modes in the Gemini 2 data sheet. The two infrared cameras use the same resolution and rate as
+depth. Horizontal field of view: 91°.
+
+| Mode | Data sheet name | Resolutions | FPS | Character and range |
+|---|---|---|---|---|
+| `dense` | Unbinned Dense | 1280×800, 640×400, 320×200 | 5, 10, 15, 30 | highest depth quality; 0.15–10 m, best 0.2–5 m |
+| `sparse` | Unbinned Sparse | 1280×800, 640×400, 320×200 | 5, 10, 15, 30 | balanced quality and power; 0.15–10 m, best 0.2–5 m |
+| `binned` | Binned Sparse | 640×400, 320×200 | 5, 10, 15, 30, 60 | low power, 60 fps, small blind zone; best 0.15–2.5 m |
+
+In the simulation the three modes give the same image; only the allowed resolutions and rates differ.
+
+### Color modes
+
+| Resolution | Horizontal field of view | FPS |
+|---|---|---|
+| 1920×1080 | 86° | 5, 10, 15, 30, 60 |
+| 1280×720 | 86° | 5, 10, 15, 30, 60 |
+| 640×360 | 86° | 5, 10, 15, 30, 60 |
+| 640×480 | 63° | 5, 10, 15, 30, 60 |
 
 ## Command line
 
@@ -54,23 +117,68 @@ remembers the answer for the next run:
 ./run.sh --headless                                    # no Gazebo window
 ```
 
-| Option | Values | Default |
-|---|---|---|
-| `--world` | `indoor_corridor`, `indoor_maze`, `gdrone_textured`, and PX4's worlds | `indoor_corridor` |
-| `--depth-mode` | `dense`, `sparse`, `binned` | `dense` |
-| `--depth` | 1280x800, 640x400, 320x200 at 5–30 fps (`binned`: up to 640x400 at 60) | `640x400@30` |
-| `--color` | 1920x1080, 1280x720, 640x480, 640x360 at 5–60 fps | `1280x720@30` |
-| `--headless` | no Gazebo window | off |
+Stop with `Ctrl+C`.
 
-Flying needs a textured floor, so use `indoor_corridor`, `indoor_maze` or `gdrone_textured`.
+## Worlds
+
+| World | What is in it |
+|---|---|
+| `indoor_corridor` | a long hall with walls, gates, pillars, racks and a crate |
+| `indoor_maze` | a maze with chicanes, curved passages and obstacles |
+| `gdrone_textured` | an empty textured floor |
+
+PX4's own worlds can be chosen too. Those without a textured floor are marked in the window: without GPS the drone may
+drift there.
+
+## Your own world
+
+Give the path of an SDF world file, or press **Browse...** in the window:
+
+```bash
+./run.sh --world ~/my_room.sdf
+```
+
+The easiest way to begin is a copy of the empty world:
+
+```bash
+cp gdrone_v1_sim/worlds/gdrone_textured.sdf ~/my_room.sdf
+```
+
+Then add things inside `<world>`. For example, a box 3 m from where the drone starts:
+
+```xml
+<model name="box">
+  <static>true</static>
+  <pose>3 0 0.5 0 0 0</pose>
+  <link name="link">
+    <collision name="collision"><geometry><box><size>1 1 1</size></box></geometry></collision>
+    <visual name="visual"><geometry><box><size>1 1 1</size></box></geometry></visual>
+  </link>
+</model>
+```
+
+What your world needs:
+
+- The file is SDF and has a `<world name="...">` element.
+- The drone appears at the origin (0, 0, 0): keep that spot free, with a floor under it.
+- A textured floor (`albedo_map`). Optical flow needs something to look at; you get a warning without it.
+- A light, otherwise the cameras see black.
+
+Texture and mesh paths may be relative to your file. Models included as `model://name` are searched next to your file,
+in a `models/` folder next to it, and among PX4's models.
+
+You do not have to write `<plugin>` or `<physics>` lines. The launcher works on a temporary copy of your file, where it
+sets PX4's Gazebo plugins and 250 Hz physics; plugins listed directly under `<world>` are replaced. Your file is not
+changed.
 
 ## Topics
 
 | Topic | Content |
 |---|---|
-| `/camera/color/image_raw`, `/camera/depth/image_raw` | Orbbec Gemini 2 (simulated) color and depth (`32FC1`, metres) |
-| `/camera/left_ir/image_raw`, `/camera/right_ir/image_raw` | infrared pair |
+| `/camera/color/image_raw` | color image |
+| `/camera/depth/image_raw` | depth image (`32FC1`, metres) |
 | `/camera/depth/image_raw/points` | point cloud |
+| `/camera/left_ir/image_raw`, `/camera/right_ir/image_raw` | infrared pair |
 | `/mtf/range_scan`, `/imu/data` | downward lidar, IMU |
 | `/fmu/in/*`, `/fmu/out/*` | PX4 through XRCE-DDS (`px4_msgs`) |
 | `/tf` | `map → odom → base_link` and the drone's frames |
@@ -85,17 +193,17 @@ With the simulation running, in a second terminal:
 python3 gdrone_v1_sim/scripts/sitl_offboard_test.py 1.2 30      # climb to 1.2 m, hover 30 s, land
 ```
 
-## What to expect
+## Limits
 
-- Camera images and depth are rendered from Gazebo geometry; no stereo matching is simulated, and the three
-  depth modes give the same image.
+- Camera images and depth are rendered from Gazebo geometry; no stereo matching is simulated.
 - Motor thrust comes from a manufacturer table, not from bench measurements.
 - Cameras are rendered only while something subscribes to them. While viewed, heavy modes make the simulation run
   slower than real time.
 - Flying needs a graphics card. Without one the simulation runs far below real time and, because Gazebo does not wait
   for PX4, the drone can become unstable.
-- Ubuntu 24.04 only. Other systems are not supported by `setup.sh`.
+- Ubuntu 24.04 only.
+- This is a simulation. Do not load its airframe file (4902) on a real flight controller.
 
-The previous GDrone simulation (P2505 build) is kept, unchanged, in [legacy/](legacy/).
+## License
 
-License: [MIT](LICENSE).
+MIT, see [LICENSE](LICENSE). The older P2505 simulation is kept in [`legacy/`](legacy/).

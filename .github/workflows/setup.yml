@@ -2,7 +2,8 @@ name: setup
 
 on:
   push:
-    branches: [setup-script]
+    branches: [main, setup-script]
+    paths-ignore: ['**.md', 'docs/**', 'legacy/**']
   workflow_dispatch:
 
 jobs:

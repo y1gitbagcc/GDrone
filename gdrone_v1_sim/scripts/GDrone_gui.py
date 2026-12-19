@@ -6,8 +6,8 @@ from pathlib import Path
 
 from PyQt5.QtCore import QProcess, Qt, QTimer
 from PyQt5.QtGui import QIcon, QPixmap
-from PyQt5.QtWidgets import (QApplication, QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QLabel, QPushButton,
-                             QVBoxLayout, QWidget)
+from PyQt5.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel,
+                             QPushButton, QVBoxLayout, QWidget)
 
 HERE = Path(__file__).resolve().parent
 LOGO = str(HERE.parent / "assets" / "logo.png")
@@ -38,6 +38,13 @@ class Window(QWidget):
         for name in sorted(worlds, key=lambda k: (not worlds[k]["textured"], k)):      # textured floors first
             self.world.addItem(name if worlds[name]["textured"] else f"{name}  (untextured floor)", name)
         self.world.setCurrentIndex(self.world.findData("indoor_corridor"))
+        browse = QPushButton("Browse...")
+        browse.setToolTip("Use your own world file (.sdf)")
+        browse.setAutoDefault(False)
+        browse.clicked.connect(self.browse)
+        world_row = QHBoxLayout()
+        world_row.addWidget(self.world, 1)
+        world_row.addWidget(browse)
 
         self.mode, self.depth_res, self.depth_fps = QComboBox(), QComboBox(), QComboBox()
         self.color_res, self.color_fps = QComboBox(), QComboBox()
@@ -52,7 +59,8 @@ class Window(QWidget):
         self.form = QWidget()
         form = QFormLayout(self.form)
         form.setContentsMargins(0, 0, 0, 0)
-        for label, box in (("World", self.world), ("Depth mode", self.mode), ("Depth resolution", self.depth_res),
+        form.addRow("World", world_row)
+        for label, box in (("Depth mode", self.mode), ("Depth resolution", self.depth_res),
                            ("Depth FPS", self.depth_fps), ("Color resolution", self.color_res),
                            ("Color FPS", self.color_fps), ("", self.gazebo)):
             form.addRow(label, box)
@@ -97,6 +105,20 @@ class Window(QWidget):
         self.mode_changed()
         self.set_running(False, "Stopped")
         self.start_button.setFocus()
+
+    def browse(self):
+        path, _ = QFileDialog.getOpenFileName(self, "Choose a world file", str(Path.home()),
+                                              "Gazebo worlds (*.sdf *.world)")
+        if path:
+            self.add_world(path)
+
+    def add_world(self, path):
+        """Select a world file of the user's own, adding it to the list once."""
+        index = self.world.findData(path)
+        if index < 0:
+            self.world.addItem(Path(path).name, path)
+            index = self.world.count() - 1
+        self.world.setCurrentIndex(index)
 
     def mode_changed(self, *_):
         table = GDrone.DEPTH_MODES[self.mode.currentText()][2]

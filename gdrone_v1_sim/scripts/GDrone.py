@@ -7,6 +7,7 @@ the Gazebo -> ROS 2 bridge (cameras, lidar, IMU) and TF from PX4's position esti
 Examples:
   GDrone.py                                          corridor, with the Gazebo window
   GDrone.py --world indoor_maze
+  GDrone.py --world ~/my_world.sdf                   a world file of your own
   GDrone.py --depth 1280x800@15 --color 640x480@30
   GDrone.py --depth-mode binned --depth 640x400@60
   GDrone.py --list                                   worlds and camera modes
@@ -75,10 +76,43 @@ def worlds():
     return out
 
 
+def own_world(path):
+    """A world file of the user's own: a copy that PX4 can fly in, described like the entries of worlds().
+    The original file is only read."""
+    try:
+        tree = ET.parse(path)
+    except (OSError, ET.ParseError) as e:
+        sys.exit(f"ERROR: cannot read the world file {path}: {e}")
+    world = tree.getroot().find("world")
+    if world is None or not world.get("name"):
+        sys.exit(f"ERROR: {path.name} has no <world name=...> element; it must be an SDF world file.")
+    # the world gets exactly PX4's Gazebo plugins (IMU, optical flow, cameras...); a list of its own is replaced
+    for plugin in world.findall("plugin"):
+        world.remove(plugin)
+    for plugin in ET.parse(PX4 / "src/modules/simulation/gz_bridge/server.config").getroot().iter("plugin"):
+        if plugin.get("entity_type") == "world":
+            ET.SubElement(world, "plugin", filename=plugin.get("filename"), name=plugin.get("name")).extend(list(plugin))
+    for physics in world.findall("physics"):          # PX4 expects 250 Hz physics steps
+        world.remove(physics)
+    physics = ET.SubElement(world, "physics", type="ode")
+    for tag, value in (("max_step_size", "0.004"), ("real_time_factor", "1.0"), ("real_time_update_rate", "250")):
+        ET.SubElement(physics, tag).text = value
+    for element in world.iter():
+        text = (element.text or "").strip()
+        if "@TEXDIR@" in text:                        # a copy of one of the worlds that come with this package
+            element.text = text.replace("@TEXDIR@", str(PKG / "worlds/textures"))
+        elif text and len(text) < 200 and "\n" not in text and "://" not in text and (path.parent / text).is_file():
+            element.text = str(path.parent / text)    # relative to the original file, not to the copy
+    copy = RUN / "world.sdf"
+    tree.write(copy, encoding="UTF-8", xml_declaration=True)
+    return dict(file=copy, name=world.get("name"), textured="albedo_map" in copy.read_text())
+
+
 def print_list():
     print("Worlds (--world):  * = textured floor (needed for optical flow flight)")
     for k, v in worlds().items():
         print(f"  {'*' if v['textured'] else ' '} {k}")
+    print("  Your own world: --world path/to/file.sdf")
     print("\nDepth + infrared (--depth-mode MODE --depth WIDTHxHEIGHT@FPS), 91 deg horizontal:")
     for mode, (long_name, description, table) in DEPTH_MODES.items():
         print(f"  {mode:7s} {long_name}: {description}")
@@ -183,7 +217,8 @@ def gz(env, *args, timeout=25):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--world", default="indoor_corridor", help="Gazebo world (default: indoor_corridor)")
+    ap.add_argument("--world", default="indoor_corridor",
+                    help="world name, or the path of your own .sdf file (default: indoor_corridor)")
     ap.add_argument("--depth-mode", choices=tuple(DEPTH_MODES),
                     help="depth working mode (default: dense; binned when the rate is 60)")
     ap.add_argument("--depth", default="640x400@30", help="depth + infrared resolution@fps (default: 640x400@30)")
@@ -196,9 +231,13 @@ def main():
         return print_list()
 
     all_worlds = worlds()
+    world_file = None
     if a.world not in all_worlds:
-        sys.exit(f"ERROR: no world '{a.world}'. Available: {', '.join(all_worlds)}")
-    world = all_worlds[a.world]
+        if not a.world.endswith((".sdf", ".world")):
+            sys.exit(f"ERROR: no world '{a.world}'. Available: {', '.join(all_worlds)}, or the path of your own .sdf file")
+        world_file = Path(a.world).expanduser().resolve()
+        if not world_file.is_file():
+            sys.exit(f"ERROR: world file not found: {world_file}")
     mode = a.depth_mode or ("binned" if a.depth.endswith("@60") else "dense")
     depth = parse_mode(a.depth, DEPTH_MODES[mode][2], f"depth ({mode})")
     color = parse_mode(a.color, {k: COLOR_FPS for k in COLOR_HFOV}, "color")
@@ -217,14 +256,16 @@ def main():
         print("Note: in binned mode the real camera works best at 0.15-2.5 m (the simulation does not degrade farther away).")
     if depth[:2] == (1280, 800) or color[:2] == (1920, 1080) or 60 in (depth[2], color[2]):
         print("Note: heavy mode; the simulation may run slower than real time.")
+    RUN.mkdir(parents=True, exist_ok=True)
+    world = own_world(world_file) if world_file else all_worlds[a.world]
     if not world["textured"]:
         print(f"WARNING: the floor of '{a.world}' is untextured; without GPS the drone may drift in flight.")
-
-    RUN.mkdir(parents=True, exist_ok=True)
     model = write_model(depth, color)
     w = world["name"]
     env = dict(os.environ, GZ_IP="127.0.0.1")
     env["GZ_SIM_RESOURCE_PATH"] = f"{RUN}/models:{GZ}/models:{GZ}/worlds"
+    if world_file:                                    # models and meshes next to the user's world file
+        env["GZ_SIM_RESOURCE_PATH"] += f":{world_file.parent}:{world_file.parent / 'models'}"
     env["GZ_SIM_SYSTEM_PLUGIN_PATH"] = str(BUILD / "src/modules/simulation/gz_plugins")
     env["GZ_SIM_SERVER_CONFIG_PATH"] = str(PX4 / "src/modules/simulation/gz_bridge/server.config")
 
