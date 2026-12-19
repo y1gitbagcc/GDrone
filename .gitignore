@@ -3,3 +3,6 @@ __pycache__/
 *.log
 *.ulg
 .DS_Store
+build/
+install/
+log/
