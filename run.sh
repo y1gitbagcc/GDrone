@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GDrone V1 simulation in Docker. The first run builds the image (20-40 minutes, about 10 GB).
+# GDrone V1 simulation in Docker. The first run builds the image (20-40 minutes; 8 GB image, 12 GB free disk).
 #   ./run.sh                                  launcher window
 #   ./run.sh --world indoor_maze --headless   command line (same options as GDrone.py; --list shows them)
 #   ./run.sh shell                            terminal inside the running simulation

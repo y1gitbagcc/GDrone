@@ -33,7 +33,12 @@ def _setup(context):
     if not px4tf:
         bridges += [f'/model/{m}/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry', f'/model/{m}/pose@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V']
     js = '/gz/joint_states' if px4tf else '/joint_states'
+    cameras = [b for b in bridges if b.startswith('camera/')]
+    bridges = [b for b in bridges if not b.startswith('camera/')]
     return [
+        # cameras only while somebody subscribes: Gazebo then skips rendering them, which keeps the sim (and flight) fast
+        Node(package='ros_gz_bridge', executable='parameter_bridge', name='camera_bridge', arguments=cameras,
+             parameters=[{'lazy': True}], output='screen'),
         Node(package='ros_gz_bridge', executable='parameter_bridge', arguments=bridges, output='screen',
              remappings=[(f'/model/{m}/pose', '/tf'), (f'{base}/joint_state', js), (f'/model/{m}/odometry', '/odom'),
                          (f'{base}/link/base_link/sensor/imu_sensor/imu', '/imu/data'), (f'{base}/link/lidar_sensor_link/sensor/lidar/scan', '/mtf/range_scan'),

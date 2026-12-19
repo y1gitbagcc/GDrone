@@ -25,6 +25,18 @@ echo "== 2. data on every bridge"
 bash -c 'source /opt/ros/jazzy/setup.bash && source "$HOME/uav_ws/install/local_setup.bash" && python3 "$0"' "$HERE/check_topics.py"
 
 echo "== 3. fly (optical flow + lidar)"
+speed() { GZ_IP=127.0.0.1 timeout 20 gz topic -e -t /world/indoor_corridor/stats -n 1 2>/dev/null | awk '/real_time_factor/{printf "%.2f", $2}'; }
+sleep 20      # nobody watches the cameras now, so only the optical flow camera and the lidar are rendered
+now=$(speed)
+echo "simulation speed with no camera viewers: ${now}x"
+# Gazebo does not wait for PX4. Without a graphics card, pace the physics a bit below what the machine manages,
+# so motor commands do not arrive late.
+if awk "BEGIN{exit !($now < 0.5)}"; then
+    pace=$(awk "BEGIN{printf \"%.2f\", $now * 0.7}")
+    echo "slow machine: pacing the physics at ${pace}x"
+    GZ_IP=127.0.0.1 gz service -s /world/indoor_corridor/set_physics --reqtype gz.msgs.Physics --reptype gz.msgs.Boolean \
+        --timeout 20000 --req "real_time_factor: $pace, max_step_size: 0.004, gravity: {x: 0, y: 0, z: -9.8066}"
+fi
 python3 -u $S/sitl_offboard_test.py 1.2 10
 
 echo "== 4. stop"

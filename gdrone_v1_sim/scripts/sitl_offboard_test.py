@@ -107,7 +107,8 @@ pump(14)
 first = len(D["t"])
 print(f"hovering for {hold:.0f} s")
 pump(hold)
-zs = D["z"][first:]
+last = len(D["t"])                   # the hover samples; on the ground the flow estimate drifts and says nothing
+zs, xs, ys = D["z"][first:last], D["x"][first:last], D["y"][first:last]
 cmd(21)                    # LAND
 print("landing")
 pump(60, send=False, until=lambda: not state["armed"])
@@ -116,7 +117,7 @@ pump(2, send=False)
 
 json.dump(D, open(OUT, "w"))
 result = dict(height_target=alt, height_mean=st.mean(zs), height_std=st.pstdev(zs),
-              xy_wander=math.hypot(max(D["x"][first:]) - min(D["x"][first:]), max(D["y"][first:]) - min(D["y"][first:])),
+              xy_wander=math.hypot(max(xs) - min(xs), max(ys) - min(ys)),
               disarmed_after_landing=disarmed)
 print(json.dumps(result, indent=1))
 ok = disarmed and abs(result["height_mean"] - alt) < 0.3 and result["height_std"] < 0.2

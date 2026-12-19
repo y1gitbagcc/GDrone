@@ -86,7 +86,10 @@ src/gdrone_v1_sim/scripts/GDrone_gui.py
 - Camera images and depth are rendered from Gazebo geometry; no stereo matching is simulated, and the three
   depth modes give the same image.
 - Motor thrust comes from a manufacturer table, not from bench measurements.
-- Heavy camera modes make the simulation run slower than real time.
+- Cameras are rendered only while something subscribes to them. While viewed, heavy modes make the simulation run
+  slower than real time.
+- Flying needs a graphics card. Without one the simulation runs far below real time and, because Gazebo does not wait
+  for PX4, the drone can become unstable.
 - Tested on Ubuntu 24.04. Windows and macOS are not tested.
 
 The previous GDrone simulation (P2505 build) is kept, unchanged, in [legacy/](legacy/).
