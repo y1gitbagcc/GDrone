@@ -20,6 +20,19 @@ The design kept changing, so not every result belongs to the same version:
 The complete drone is 985.7 g in CAD. The results of the earlier version were not recalculated for it, except the hover
 time.
 
+## Programs used
+
+| Program | Version | Used for |
+|---|---|---|
+| FreeCAD | 26.3 | drone model; also supplies the CalculiX program |
+| Gmsh | 4.15.2 | meshes for the strength and vibration models |
+| CalculiX | 2.23 | strength, bolt joints and natural frequencies |
+| OpenFOAM (openfoam.com) | v2512 | airflow: `snappyHexMesh` for the mesh, `simpleFoam` for the solution |
+| ParaView | 5.11.2 | reading the airflow results |
+| Python with NumPy, SciPy and Matplotlib | 3.12 | loads, safety factors, camera vibration and charts |
+
+The settings that were changed or added for this drone are listed under [Settings](#settings).
+
 ## Strength of the carbon plates
 
 ![Safety factor map of the three carbon plates](analysis_strength.png)
@@ -117,6 +130,47 @@ Rough estimates from the calculated air speed and assumed heat output:
 | Orange Pi, on the ground without airflow | 72 to 99 °C |
 
 Do not run the Orange Pi for long on the ground without a fan, and keep the sides of the electronics bays open.
+
+## Settings
+
+### Strength (CalculiX)
+
+- **Mesh:** second-order tetrahedra (C3D10), 2.6 mm in the carbon plates and 1.3 mm around holes and edges; 649,850 nodes in
+  total. The most loaded spots were calculated again in small separate models with 1.0, 0.6 and 0.4 mm elements.
+- **Carbon:** different stiffness along and through the layers. Assumed values: 60 GPa along the fibres, 8 GPa through the
+  thickness; strength 600 MPa in tension, 500 MPa in compression, 90 MPa in shear and 55 MPa between the layers.
+- **Other parts:** PETG 1.9 GPa, TPU camera mount 8 MPa, aluminium 68.9 GPa. Battery, camera and electronics are simple
+  blocks with the right mass. The telemetry module is added as an 8 g mass.
+- **Flight loads:** the drone is not held in place. The thrust is balanced by the inertia of every part (inertia relief), so
+  no false support forces appear. Motor reaction torque is included.
+- **Contact:** in the full model all parts are glued together. Real contact is used only in the bolt models.
+
+### Bolts (CalculiX)
+
+- Small models of each hole. The motor, standoff and leg models take their edge movement from the full model; the M2 and M2.5
+  models contain only the clamping force.
+- Contact with friction 0.3 and a contact stiffness of 20,000 N/mm³. Threads are treated as glued.
+- **Clamping force:** made by cooling the bolt in the model so that it shrinks along its length. The built-in CalculiX
+  command (`*PRE-TENSION SECTION`) passed on only about 2 % of the force with this mesh, so it was not used.
+
+### Vibration (CalculiX and Python)
+
+- Free-flying airframe without supports, 638,078 nodes, 70 modes. A coarser mesh (429,266 nodes) gave
+  32.8 Hz instead of 32.6 Hz for the first mode. There is no result from a finer mesh.
+- TPU mount calculated at 8 MPa and 16 MPa, because the real stiffness is not known.
+- Assumed damping: 1 % for the structure, up to 12 % for modes that mainly bend the TPU.
+
+### Airflow (OpenFOAM)
+
+- Steady flow, k-omega SST turbulence model, air density 1.2 kg/m³, box of 1.92 × 1.92 × 2.4 m around the drone.
+- **Propellers:** four discs of 127 mm diameter, 7 mm thick. The thrust is not spread evenly: 5, 30, 45 and 20 % on four rings
+  from the centre to the tip. Swirl of the air is not included.
+- **Thrust per propeller:** 3.19 N in hover, 3.3 N in forward flight.
+- **Mesh:** refined around the airframe and in the air below it; smallest cells 3 mm (coarse) and 1.5 mm (medium and fine).
+  No extra thin cell layers on the surfaces; wall functions are used instead.
+- **Solution:** 900 iterations on 16 processor cores; the forces are the average of the last 300. Relaxation factors were set
+  to 0.25 for pressure, 0.6 for velocity and 0.5 for turbulence.
+- **Accuracy:** second-order scheme for velocity, first-order for turbulence.
 
 ## What is not covered
 

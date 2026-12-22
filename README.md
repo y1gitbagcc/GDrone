@@ -211,6 +211,9 @@ python3 gdrone_v1_sim/scripts/sitl_offboard_test.py 1.2 30      # climb to 1.2 m
 The airframe was analysed for strength, airflow and vibration with CalculiX and OpenFOAM. These are calculations with
 assumed material strengths; none of them has been confirmed by a physical test.
 
+Programs: FreeCAD 26.3, Gmsh 4.15.2, CalculiX 2.23, OpenFOAM v2512, ParaView 5.11.2 and Python 3.12. The
+[settings used](docs/ANALYSIS.md#settings) are listed in the details.
+
 <p align="center"><img src="docs/analysis_strength.png" width="800" alt="Safety factor map of the carbon plates in flight and in a hard impact"><br>
 <em>Safety factor of the carbon plates in flight (top) and in a 10 g impact (bottom). Dark red is weak.</em></p>
 
