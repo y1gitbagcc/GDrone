@@ -82,6 +82,11 @@ mount. Both are from the earlier version.*
 
 ## Airflow
 
+![Air speed around the drone in hover and in forward flight](analysis_airflow.png)
+
+*Calculated air speed in hover (left) and at 10 m/s (right). Orange lines are the propellers, black lines show the flow
+direction within the cut, and dark grey shapes are parts of the drone. Both are from the earlier version.*
+
 The propellers are modelled as discs that push air down, not as turning blades.
 
 | Case | Mesh cells | Thrust lost by air hitting the airframe |

@@ -214,6 +214,9 @@ assumed material strengths; none of them has been confirmed by a physical test.
 <p align="center"><img src="docs/analysis_strength.png" width="800" alt="Safety factor map of the carbon plates in flight and in a hard impact"><br>
 <em>Safety factor of the carbon plates in flight (top) and in a 10 g impact (bottom). Dark red is weak.</em></p>
 
+<p align="center"><img src="docs/analysis_airflow.png" width="800" alt="Calculated air speed around the drone in hover and in forward flight"><br>
+<em>Calculated air speed in hover (left) and at 10 m/s (right). Orange lines are the propellers.</em></p>
+
 | Question | Result |
 |---|---|
 | Are the carbon plates strong enough in flight? | Safety factor of at least 6.8 at the arms, corners, motor mounts and slots |
