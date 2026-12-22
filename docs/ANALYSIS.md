@@ -3,7 +3,7 @@
 Computer analysis of the GDrone V1 airframe, December 2026. Structures were calculated with CalculiX, airflow with
 OpenFOAM.
 
-**Status: in development.** The design is still being improved, so these results may change.
+**Status: structure in development.** The airframe structure is still being improved, so these results may change.
 
 **Nothing here has been confirmed by a physical test.** The strengths of the carbon and the printed parts are assumptions,
 not supplier data. Use the numbers to compare designs and to find weak spots, not as proof that the drone is safe.

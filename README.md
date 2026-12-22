@@ -8,7 +8,7 @@ Ubuntu 24.04 · ROS 2 Jazzy · Gazebo Harmonic · PX4 SITL · XRCE-DDS</p>
 <p align="center"><img src="docs/drone.png" width="800" alt="Front view of GDrone V1 in the indoor_corridor world"><br>
 <em>GDrone V1 in <code>indoor_corridor</code>: the Gemini 2 depth camera at the front, the battery strapped on top. The front propellers are light grey, the rear ones dark.</em></p>
 
-> **Status: in development.** The design is still being improved, so parts, weights and analysis results may change.
+> **Status: structure in development.** The airframe structure is still being improved, so parts, weights and analysis results may change.
 
 One command starts an indoor world, the drone, PX4 and the ROS 2 bridges. There is no GPS: PX4 holds its position with
 optical flow and a downward lidar, and everything the drone sees is published on ROS 2 topics.
