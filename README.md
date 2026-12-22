@@ -5,7 +5,8 @@
 <p align="center">An indoor quadrotor that flies without GPS, simulated with PX4, Gazebo and ROS 2.<br>
 Ubuntu 24.04 · ROS 2 Jazzy · Gazebo Harmonic · PX4 SITL · XRCE-DDS</p>
 
-<p align="center"><img src="docs/drone.png" width="672" alt="GDrone V1 flying in the simulation"></p>
+<p align="center"><img src="docs/drone.png" width="800" alt="Front view of GDrone V1 in the indoor_corridor world"><br>
+<em>GDrone V1 in <code>indoor_corridor</code>: the Gemini 2 depth camera at the front, the battery strapped on top. The front propellers are light grey, the rear ones dark.</em></p>
 
 One command starts an indoor world, the drone, PX4 and the ROS 2 bridges. There is no GPS: PX4 holds its position with
 optical flow and a downward lidar, and everything the drone sees is published on ROS 2 topics.
@@ -15,6 +16,9 @@ optical flow and a downward lidar, and everything the drone sees is published on
 [Test flight](#test-flight) · [Limits](#limits)
 
 ## The drone
+
+<p align="center"><img src="docs/drone_rear.png" width="800" alt="Rear view of GDrone V1 in the indoor_maze world"><br>
+<em>From behind, in <code>indoor_maze</code>: the antennas, the carbon plates with the electronics between them, and the PETG legs.</em></p>
 
 | Part | Component |
 |---|---|
@@ -126,6 +130,15 @@ Stop with `Ctrl+C`.
 | `indoor_corridor` | a long hall with walls, gates, pillars, racks and a crate |
 | `indoor_maze` | a maze with chicanes, curved passages and obstacles |
 | `gdrone_textured` | an empty textured floor |
+
+<p align="center"><img src="docs/world_corridor.png" width="800" alt="The indoor_corridor world from above"><br>
+<em><code>indoor_corridor</code>, 50 × 24 m: pillars to weave through, a wall with two gates, a yellow beam to fly under or over, and racks at the far end.</em></p>
+
+<p align="center"><img src="docs/world_maze.png" width="800" alt="The indoor_maze world from above"><br>
+<em><code>indoor_maze</code>, 48 × 48 m: a round hub in the middle, with chicanes, curved passages, beams and crates around it.</em></p>
+
+The pictures of the drone and the worlds are Gazebo renders. The drone is posed, not in flight, and two extra lights were
+added for the pictures, so the colors look brighter than in the simulation window.
 
 PX4's own worlds can be chosen too. Those without a textured floor are marked in the window: without GPS the drone may
 drift there.
