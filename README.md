@@ -13,7 +13,7 @@ optical flow and a downward lidar, and everything the drone sees is published on
 
 **Contents:** [The drone](#the-drone) · [Quick start](#quick-start) · [The window](#the-window) ·
 [Command line](#command-line) · [Worlds](#worlds) · [Your own world](#your-own-world) · [Topics](#topics) ·
-[Test flight](#test-flight) · [Limits](#limits)
+[Test flight](#test-flight) · [Analysis](#analysis) · [Limits](#limits)
 
 ## The drone
 
@@ -205,6 +205,26 @@ With the simulation running, in a second terminal:
 ```bash
 python3 gdrone_v1_sim/scripts/sitl_offboard_test.py 1.2 30      # climb to 1.2 m, hover 30 s, land
 ```
+
+## Analysis
+
+The airframe was analysed for strength, airflow and vibration with CalculiX and OpenFOAM. These are calculations with
+assumed material strengths; none of them has been confirmed by a physical test.
+
+<p align="center"><img src="docs/analysis_strength.png" width="800" alt="Safety factor map of the carbon plates in flight and in a hard impact"><br>
+<em>Safety factor of the carbon plates in flight (top) and in a 10 g impact (bottom). Dark red is weak.</em></p>
+
+| Question | Result |
+|---|---|
+| Are the carbon plates strong enough in flight? | Safety factor of at least 6.8 at the arms, corners, motor mounts and slots |
+| How tight should the bolts be? | About 0.15 N·m for M3; around the standoffs the factor falls to 1.9 when clamped at 470 N |
+| Where is the weak spot? | The standoff hole at the root of an arm: 0.8 in a 10 g hit on one motor tip, so expect damage there |
+| How much thrust does the airframe block? | About 14 % in hover |
+| How long does it hover? | About 12.8 minutes, calculated |
+| Does the camera shake? | About 0.04 pixels in hover with a soft TPU mount |
+
+Airflow and vibration were calculated for an earlier version, 29 g lighter. Details, assumptions and limits:
+[docs/ANALYSIS.md](docs/ANALYSIS.md).
 
 ## Limits
 
