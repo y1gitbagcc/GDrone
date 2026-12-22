@@ -3,6 +3,8 @@
 Computer analysis of the GDrone V1 airframe, December 2026. Structures were calculated with CalculiX, airflow with
 OpenFOAM.
 
+**Status: in development.** The design is still being improved, so these results may change.
+
 **Nothing here has been confirmed by a physical test.** The strengths of the carbon and the printed parts are assumptions,
 not supplier data. Use the numbers to compare designs and to find weak spots, not as proof that the drone is safe.
 
@@ -40,6 +42,9 @@ The settings that were changed or added for this drone are listed under [Setting
 *Lowest safety factor over all flight loads (top) and all 10 g landing and impact loads (bottom). Dark red is weak, grey is
 12 or more. The rings around the standoff holes come from treating the standoffs as glued on. With real bolts the lowest
 impact value is 0.8, not 0.6. The 3.2 in flight is also at such an edge; for those holes use the table under Bolts.*
+
+- **Good:** large reserve in flight. Away from the standoff holes the lowest safety factor is 6.8.
+- **Weak:** the standoff hole at the root of an arm in a hard crash (0.8). This is the first place to improve.
 
 In flight, with 1410 g of thrust per motor:
 
@@ -85,6 +90,10 @@ clamping force is uncertain by about 40 %.
 *Left: the leg joint at full throttle for three clamping forces. Right: camera image motion for two stiffnesses of the TPU
 mount. Both are from the earlier version.*
 
+- **Good:** with a soft TPU mount the camera image moves only about 0.04 pixels in hover.
+- **Weak:** tightening the leg bolt more lowers the safety factor, and a stiffer TPU mount shakes the image more (about 0.1
+  pixels).
+
 ## Vibration
 
 - The first natural frequency of the free-flying airframe is 32.6 Hz, far below the propeller speed in hover (207 to 241 Hz).
@@ -99,6 +108,10 @@ mount. Both are from the earlier version.*
 
 *Calculated air speed in hover (left) and at 10 m/s (right). Orange lines are the propellers, black lines show the flow
 direction within the cut, and dark grey shapes are parts of the drone. Both are from the earlier version.*
+
+- **Good:** in forward flight the air is swept backwards and the loss falls to about 6 %.
+- **Weak:** in hover the motors and the body stand in the airflow, which costs about 14 % of the thrust. No other layout was
+  calculated for comparison, so this does not show whether 14 % is high for this kind of drone.
 
 The propellers are modelled as discs that push air down, not as turning blades.
 

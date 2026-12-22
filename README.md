@@ -8,6 +8,8 @@ Ubuntu 24.04 · ROS 2 Jazzy · Gazebo Harmonic · PX4 SITL · XRCE-DDS</p>
 <p align="center"><img src="docs/drone.png" width="800" alt="Front view of GDrone V1 in the indoor_corridor world"><br>
 <em>GDrone V1 in <code>indoor_corridor</code>: the Gemini 2 depth camera at the front, the battery strapped on top. The front propellers are light grey, the rear ones dark.</em></p>
 
+> **Status: in development.** The design is still being improved, so parts, weights and analysis results may change.
+
 One command starts an indoor world, the drone, PX4 and the ROS 2 bridges. There is no GPS: PX4 holds its position with
 optical flow and a downward lidar, and everything the drone sees is published on ROS 2 topics.
 
@@ -217,8 +219,14 @@ Programs: FreeCAD 26.3, Gmsh 4.15.2, CalculiX 2.23, OpenFOAM v2512, ParaView 5.1
 <p align="center"><img src="docs/analysis_strength.png" width="800" alt="Safety factor map of the carbon plates in flight and in a hard impact"><br>
 <em>Safety factor of the carbon plates in flight (top) and in a 10 g impact (bottom). Dark red is weak.</em></p>
 
+- **Good:** in flight the arms, corners, motor mounts and slots can take at least 6.8 times the load.
+- **Weak:** in a hard crash the standoff hole at the root of an arm falls to 0.8, so damage is expected there.
+
 <p align="center"><img src="docs/analysis_airflow.png" width="800" alt="Calculated air speed around the drone in hover and in forward flight"><br>
 <em>Calculated air speed in hover (left) and at 10 m/s (right). Orange lines are the propellers.</em></p>
+
+- **Good:** at 10 m/s the air is swept backwards and only about 6 % of the thrust is lost.
+- **Weak:** in hover the motors and the body stand in the airflow, and about 14 % of the thrust is lost.
 
 | Question | Result |
 |---|---|
