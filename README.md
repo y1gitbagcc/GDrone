@@ -168,6 +168,7 @@ Stop with `Ctrl+C`.
 |---|---|
 | `indoor_corridor` | a long hall with walls, gates, pillars, racks and a crate |
 | `indoor_maze` | a maze with chicanes, curved passages and obstacles |
+| `indoor_building` | one storey of an office: a corridor with seven rooms, doors and furniture |
 | `gdrone_textured` | an empty textured floor |
 
 <p align="center"><img src="docs/world_corridor.png" width="800" alt="The indoor_corridor world from above"><br>
@@ -176,8 +177,11 @@ Stop with `Ctrl+C`.
 <p align="center"><img src="docs/world_maze.png" width="800" alt="The indoor_maze world from above"><br>
 <em><code>indoor_maze</code>, 48 × 48 m: a round hub in the middle, with chicanes, curved passages, beams and crates around it.</em></p>
 
+<p align="center"><img src="docs/world_building.png" width="800" alt="The indoor_building world from above"><br>
+<em><code>indoor_building</code>, 36 × 16 m: the building of the video and the map above. The doors are 1.2 m wide and 2.1 m high. It has a ceiling that is only visible from below, so you can look in from above.</em></p>
+
 The pictures of the drone and the worlds are Gazebo renders. The drone is posed, not in flight, and two extra lights were
-added for the pictures, so the colors look brighter than in the simulation window.
+added (not in `indoor_building`), so the colors look brighter than in the simulation window.
 
 PX4's own worlds can be chosen too. Those without a textured floor are marked in the window: without GPS the drone may
 drift there.

@@ -11,7 +11,7 @@
 # Pass "download" instead of a path to leave yours alone and get the tested version into this folder.
 #
 # ROS 2 Jazzy, Gazebo Harmonic and build tools are installed with apt only if missing (asks for your sudo password).
-# In your PX4, one airframe, model and three worlds are added and SITL is rebuilt; its version is not changed.
+# In your PX4, one airframe, model and four worlds are added and SITL is rebuilt; its version is not changed.
 # Everything this script downloads or builds stays in this folder (external/, build/, install/, log/).
 set -eo pipefail
 

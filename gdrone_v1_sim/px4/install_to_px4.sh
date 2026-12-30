@@ -16,7 +16,7 @@ cp -r "$HERE/models/gdrone_v1" "$GZ/models/"
 
 # the indoor worlds have textured floors (optical flow needs texture); PX4 wants absolute texture paths
 mkdir -p "$GZ/worlds/textures"
-cp "$HERE"/worlds/textures/*.png "$GZ/worlds/textures/"
+cp "$HERE"/worlds/textures/* "$GZ/worlds/textures/"
 for w in "$HERE"/worlds/*.sdf; do
     sed "s#@TEXDIR@#$GZ/worlds/textures#g" "$w" > "$GZ/worlds/$(basename "$w")"
 done
