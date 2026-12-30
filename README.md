@@ -15,9 +15,40 @@ Ubuntu 24.04 · ROS 2 Jazzy · Gazebo Harmonic · PX4 SITL · XRCE-DDS</p>
 One command starts an indoor world, the drone, PX4 and the ROS 2 bridges. There is no GPS: PX4 holds its position with
 optical flow and a downward lidar, and everything the drone sees is published on ROS 2 topics.
 
-**Contents:** [The drone](#the-drone) · [Quick start](#quick-start) · [The window](#the-window) ·
+**Contents:** [Progress](#progress) · [The drone](#the-drone) · [Quick start](#quick-start) · [The window](#the-window) ·
 [Command line](#command-line) · [Worlds](#worlds) · [Your own world](#your-own-world) · [Topics](#topics) ·
 [Test flight](#test-flight) · [Analysis](#analysis) · [Limits](#limits)
+
+## Progress
+
+*Updated 31 December 2026.* The goal is a drone that is put into a building it has never seen, without GPS and without a
+map, explores it by itself, draws a map and comes back. **So far all of this has been flown in simulation only; the real drone
+has not flown with it yet.** The autonomy code is not in this repository yet.
+
+<p align="center"><img src="docs/explored_map.png" width="800" alt="The map that the drone drew of an unknown building, with its flight path, over the real floor plan"><br>
+<em>A map the drone drew by itself in simulation: 99 % of a 452 m² building in 112 seconds, then back to the start. The real
+plan (orange) was laid over it afterwards for comparison; the drone never gets it.</em></p>
+
+**Working in simulation**
+
+- **Exploration:** in 9 of 10 test flights the drone explored the whole building and came home without touching anything,
+  in about two minutes each.
+- **Mapping (SLAM):** the drone corrects its own position by the walls it sees again. Over 18 recorded flights its position
+  error at the return was 0.32 m, against 1.55 m without SLAM.
+- **Neural pilot:** our own network flies from the color and depth pictures. It runs on the drone's computer, an Orange Pi
+  Zero 3W, and uses its NPU.
+
+**Being worked on**
+
+- A second network that flies like an FPV pilot in acro mode, for faster, banked turns through doors. It still touches
+  walls more often than the first one.
+- Higher speed: the drone averages about 1.6 m/s while exploring.
+
+**Next**
+
+- First flight of the real drone
+- Moving obstacles
+- Several drones exploring together
 
 ## The drone
 
