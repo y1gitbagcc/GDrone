@@ -10,6 +10,8 @@ Ubuntu 24.04 · ROS 2 Jazzy · Gazebo Harmonic · PX4 SITL · XRCE-DDS</p>
 
 > **Status: structure in development.** The airframe structure is still being improved, so parts, weights and analysis results may change.
 
+**Video:** [GDrone V1 on YouTube](https://www.youtube.com/watch?v=Jl3Q6K06_B0) (not the final version; the project is still being developed).
+
 One command starts an indoor world, the drone, PX4 and the ROS 2 bridges. There is no GPS: PX4 holds its position with
 optical flow and a downward lidar, and everything the drone sees is published on ROS 2 topics.
 
